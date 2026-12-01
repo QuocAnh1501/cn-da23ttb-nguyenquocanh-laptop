@@ -1,0 +1,230 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+    <title>Quản lý trang chủ - Laptop Store Admin</title>
+
+    <link rel="stylesheet" href="../assets/css/admin.css">
+    <link rel="stylesheet"
+          href="../assets/css/admin-management.css">
+    <link rel="stylesheet"
+          href="../assets/css/home-content.css">
+
+    <script src="../assets/js/admin/management-common.js"
+            defer></script>
+    <script src="../assets/js/admin/home-content.js"
+            defer></script>
+</head>
+<body>
+    <p id="adminStatus"
+       class="admin-status"
+       role="status">
+        Đang kiểm tra quyền Admin...
+    </p>
+
+    <div id="adminApp" class="admin-layout" hidden>
+
+        <!-- SIDEBAR -->
+        <aside class="admin-sidebar">
+            <a href="products.html" class="admin-logo">
+                💻 Laptop Store
+                <small>ADMIN PANEL</small>
+            </a>
+
+            <nav class="admin-menu">
+                <a href="products.html">📦 Quản lý sản phẩm</a>
+                <a href="categories.html">📁 Quản lý danh mục</a>
+                <a href="orders.html">🧾 Quản lý đơn hàng</a>
+                <a href="revenue.html">📊 Thống kê doanh thu</a>
+                <a href="home-content.html"
+                   class="active"
+                   aria-current="page">
+                    🎨 Quản lý trang chủ
+                </a>
+                <a href="../index.html">🏠 Xem cửa hàng</a>
+            </nav>
+
+            <div class="sidebar-bottom">
+                <span id="adminName"></span>
+                <button type="button" id="adminLogout">
+                    Đăng xuất
+                </button>
+            </div>
+        </aside>
+
+        <!-- NỘI DUNG -->
+        <div class="admin-main">
+
+            <header class="admin-topbar">
+                <div>
+                    <span>HỆ THỐNG QUẢN TRỊ</span>
+                    <h2>Quản lý trang chủ</h2>
+                </div>
+                <div class="admin-avatar">👤 Admin</div>
+            </header>
+
+            <main class="admin-content">
+
+                <div class="admin-page-title">
+                    <h1>Banner và chương trình</h1>
+                    <p>
+                        Thêm, sửa, ẩn hoặc sắp xếp
+                        nội dung hiển thị trên trang chủ.
+                    </p>
+                </div>
+
+                <!-- FORM THÊM / SỬA -->
+                <section class="admin-panel management-section">
+                    <h2 id="homeFormTitle">Thêm nội dung mới</h2>
+
+                    <form id="homeContentForm"
+                          class="management-form home-management-form">
+
+                        <label>
+                            Loại nội dung *
+                            <select id="homeType" required>
+                                <option value="banner">Banner</option>
+                                <option value="promotion">
+                                    Chương trình khuyến mãi
+                                </option>
+                            </select>
+                        </label>
+
+                        <label>
+                            Tiêu đề *
+                            <input id="homeTitle"
+                                   maxlength="180"
+                                   required
+                                   placeholder="VD: Laptop cho mọi nhu cầu">
+                        </label>
+
+                        <label>
+                            Nhãn nhỏ
+                            <input id="homeTag"
+                                   maxlength="100"
+                                   placeholder="VD: LAPTOP STORE">
+                        </label>
+
+                        <label class="home-field-full">
+                            Mô tả
+                            <textarea id="homeDescription"
+                                      rows="3"
+                                      maxlength="500"
+                                      placeholder="Mô tả nội dung"></textarea>
+                        </label>
+
+                        <label class="home-field-full">
+                            Link ảnh (HTTP/HTTPS)
+                            <input id="homeImageUrl"
+                                   maxlength="500"
+                                   placeholder="https://example.com/banner.jpg">
+                        </label>
+
+                        <label>
+                            Chữ trên nút
+                            <input id="homeButtonText"
+                                   maxlength="80"
+                                   placeholder="VD: Khám phá ngay">
+                        </label>
+
+                        <label>
+                            Liên kết nút *
+                            <input id="homeButtonLink"
+                                   maxlength="255"
+                                   value="#products"
+                                   required>
+                        </label>
+
+                        <label>
+                            Màu nền *
+                            <select id="homeTheme">
+                                <option value="blue">Xanh dương</option>
+                                <option value="purple">Tím</option>
+                                <option value="green">Xanh lá</option>
+                                <option value="orange">Cam</option>
+                            </select>
+                        </label>
+
+                        <label>
+                            Thứ tự hiển thị
+                            <input id="homeSort"
+                                   type="number"
+                                   min="0"
+                                   max="9999"
+                                   step="1"
+                                   value="0"
+                                   required>
+                        </label>
+
+                        <label>
+                            Trạng thái
+                            <select id="homeActive">
+                                <option value="1">Hiển thị</option>
+                                <option value="0">Ẩn</option>
+                            </select>
+                        </label>
+
+                        <div class="home-field-full">
+                            <img id="homeImagePreview"
+                                 class="home-image-preview"
+                                 alt="Ảnh xem trước"
+                                 hidden>
+                        </div>
+
+                        <div class="admin-actions home-field-full">
+                            <button type="submit"
+                                    id="saveHomeContent"
+                                    class="admin-primary-btn">
+                                Thêm nội dung
+                            </button>
+
+                            <button type="button"
+                                    id="cancelHomeEdit"
+                                    class="admin-secondary-btn"
+                                    hidden>
+                                Hủy chỉnh sửa
+                            </button>
+                        </div>
+                    </form>
+
+                    <p id="homeContentMessage"
+                       class="management-message"
+                       role="status"></p>
+                </section>
+
+                <!-- DANH SÁCH -->
+                <section class="admin-panel">
+                    <div class="panel-heading">
+                        <h2>Nội dung đã tạo</h2>
+                        <button type="button"
+                                id="reloadHomeContent"
+                                class="admin-orders-btn">
+                            Làm mới
+                        </button>
+                    </div>
+
+                    <div class="admin-table-wrap">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Loại</th>
+                                    <th>Tiêu đề</th>
+                                    <th>Thứ tự</th>
+                                    <th>Trạng thái</th>
+                                    <th>Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody id="homeContentTable"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+            </main>
+        </div>
+    </div>
+</body>
+</html>

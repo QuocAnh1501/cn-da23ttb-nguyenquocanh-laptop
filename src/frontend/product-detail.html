@@ -8,9 +8,11 @@
 
     <title>Chi tiết laptop - Laptop Store</title>
 
+    <link rel="stylesheet" href="assets/css/product-social.css">
     <link rel="stylesheet" href="assets/css/style.css">
     <script src="assets/js/product-detail.js" defer></script>
     <script src="assets/js/layout.js" defer></script>
+    <script src="assets/js/product-social.js" defer></script>
 </head>
 
 <body>
@@ -72,6 +74,93 @@
                 <p id="detailsDescription"></p>
             </div>
         </section>
+
+        <!-- ===========================================
+            YÊU THÍCH VÀ BÌNH LUẬN LAPTOP
+            =========================================== -->
+
+        <section
+            id="productSocialSection"
+            class="social-detail-section"
+            hidden
+        >
+
+            <!-- YÊU THÍCH SẢN PHẨM -->
+            <div class="social-detail-card">
+
+                <h2>❤️ Yêu thích sản phẩm</h2>
+
+                <p>
+                    Nếu bạn quan tâm chiếc laptop này,
+                    hãy thả tim để lưu vào danh sách yêu thích.
+                </p>
+
+                <button
+                    type="button"
+                    id="productDetailLike"
+                    class="social-like-btn social-detail-like"
+                    data-social-like
+                    aria-pressed="false"
+                >
+                    ♡ 0
+                </button>
+
+                <p id="socialLikeMessage" role="status"></p>
+            </div>
+
+            <!-- BÌNH LUẬN SẢN PHẨM -->
+            <div class="social-detail-card">
+
+                <h2>💬 Bình luận sản phẩm</h2>
+
+                <p>
+                    Đặt câu hỏi hoặc chia sẻ cảm nhận
+                    về chiếc laptop này.
+                </p>
+
+                <!-- FORM BÌNH LUẬN -->
+                <form id="socialCommentForm">
+
+                    <label for="socialCommentInput">
+                        Nội dung bình luận
+                    </label>
+
+                    <textarea
+                        id="socialCommentInput"
+                        maxlength="1000"
+                        minlength="2"
+                        rows="4"
+                        placeholder="Bạn có thắc mắc gì về laptop này?"
+                        required
+                    ></textarea>
+
+                    <button
+                        type="submit"
+                        id="socialCommentSubmit"
+                        class="btn-primary"
+                    >
+                        Gửi bình luận
+                    </button>
+
+                </form>
+
+                <p
+                    id="socialCommentMessage"
+                    role="status"
+                    aria-live="polite">
+                </p>
+
+                <h3>Bình luận gần đây</h3>
+
+                <!-- Danh sách bình luận từ MariaDB -->
+                <div id="socialCommentsList"
+                    class="social-comments-list">
+                    Đang tải bình luận...
+                </div>
+
+            </div>
+        </section>
+
     </main>
 
     <!-- FOOTER -->

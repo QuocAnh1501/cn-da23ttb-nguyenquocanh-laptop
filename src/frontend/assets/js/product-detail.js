@@ -76,7 +76,16 @@ function showProduct(product) {
 
     statusElement.hidden = true;
     contentElement.hidden = false;
+
+    // Thông báo sản phẩm đã tải xong
+// để hiển thị tim và bình luận
+window.dispatchEvent(
+    new CustomEvent("laptop:product-ready", {
+        detail: { id: Number(product.id) }
+    })
+);
 }
+
 
 async function loadProductDetail() {
     if (!productId || !/^[1-9]\d*$/.test(productId)) {

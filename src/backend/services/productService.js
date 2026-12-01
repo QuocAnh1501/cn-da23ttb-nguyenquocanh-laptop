@@ -216,13 +216,17 @@ async function deleteProduct(id) {
 
     return true;
 }
-
+// Lấy 6 laptop bán chạy nhất
+async function getBestSellers() {
+    return productModel.getBestSellers(6);
+}
 
 module.exports = {
     getAllProducts,
     getProductById,
     createProduct,
     updateProduct,
-    deleteProduct
+    deleteProduct,
+    getBestSellers
 };
 

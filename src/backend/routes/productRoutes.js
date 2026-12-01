@@ -9,10 +9,17 @@ const {
     authorizeAdmin
 } = require("../middlewares/authMiddleware");
 
-// Ai cũng được xem sản phẩm
+// Danh sách tất cả sản phẩm
 router.get("/", productController.getAllProducts);
-router.get("/:id", productController.getProductById);
 
+// Sản phẩm bán chạy - đặt TRƯỚC route /:id
+router.get(
+    "/best-sellers",
+    productController.getBestSellers
+);
+
+// Chi tiết sản phẩm
+router.get("/:id", productController.getProductById);
 // Chỉ Admin được thêm, sửa, xóa
 router.post(
     "/",

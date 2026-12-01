@@ -109,12 +109,28 @@ async function deleteProduct(req, res) {
         });
     }
 }
+// GET /api/products/best-sellers
+async function getBestSellers(req, res, next) {
+    try {
+        const products =
+            await productService.getBestSellers();
+
+        res.json({
+            success: true,
+            message: "Lấy sản phẩm bán chạy thành công",
+            data: products
+        });
+    } catch (error) {
+        next(error);
+    }
+}
 
 module.exports = {
     getAllProducts,
     getProductById,
     createProduct,
     updateProduct,
-    deleteProduct
+    deleteProduct,
+    getBestSellers
 };
 

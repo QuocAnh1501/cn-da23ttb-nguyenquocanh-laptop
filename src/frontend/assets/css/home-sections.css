@@ -1,0 +1,546 @@
+
+/* ============================================================
+   LAPTOP STORE - GIAO DIỆN TRANG CHỦ
+   01. Banner
+   02. Chương trình khuyến mãi
+   03. Sản phẩm bán chạy
+   04. Responsive và Dark Mode
+   ============================================================ */
+
+
+/* ============================================================
+   01. BANNER TRANG CHỦ
+   ============================================================ */
+
+.home-banner-section {
+    padding: 28px 0 20px;
+}
+
+.home-banner {
+    position: relative;
+    isolation: isolate;
+    min-height: 330px;
+    overflow: hidden;
+    border-radius: 22px;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.10);
+}
+
+.home-banner-slide {
+    min-height: 330px;
+    padding: 38px 54px 70px;
+
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 22px;
+
+    color: #ffffff;
+}
+
+.home-banner-slide[hidden] {
+    display: none !important;
+}
+
+/* Màu sắc từng banner */
+
+.banner-blue {
+    background: linear-gradient(
+        120deg, #123b8c, #2563eb
+    );
+}
+
+.banner-purple {
+    background: linear-gradient(
+        120deg, #3b1e78, #7c3aed
+    );
+}
+
+.banner-green {
+    background: linear-gradient(
+        120deg, #075e64, #0d9488
+    );
+}
+
+.home-banner-content {
+    position: relative;
+    z-index: 1;
+    min-width: 0;
+}
+
+.home-banner-label {
+    display: inline-block;
+    margin-bottom: 15px;
+
+    color: #dbeafe;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 1.4px;
+}
+
+.home-banner-content h1,
+.home-banner-content h2 {
+    margin: 0 0 16px;
+
+    color: #ffffff;
+    font-size: clamp(25px, 4vw, 42px);
+    line-height: 1.2;
+}
+
+.home-banner-content p {
+    max-width: 490px;
+    margin-bottom: 23px;
+
+    color: #e0e7ff;
+    font-size: 15px;
+    line-height: 1.7;
+}
+
+.home-banner-btn {
+    display: inline-block;
+    padding: 12px 20px;
+
+    border-radius: 9px;
+    background: #ffffff;
+    color: #1d4ed8;
+
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.home-banner-btn:hover {
+    background: #eff6ff;
+}
+
+.home-banner-visual {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    min-width: 0;
+    font-size: clamp(100px, 14vw, 180px);
+    line-height: 1;
+
+    filter: drop-shadow(
+        0 18px 24px rgba(0, 0, 0, 0.2)
+    );
+}
+
+/* Nút điều hướng banner */
+
+.home-banner-controls {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 17px;
+    z-index: 2;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+}
+
+.home-banner-controls > button {
+    width: 30px;
+    height: 30px;
+
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    border-radius: 50%;
+
+    background: rgba(255, 255, 255, 0.18);
+    color: #ffffff;
+
+    font-size: 23px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.home-banner-dots {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.home-banner-dot {
+    width: 9px;
+    height: 9px;
+    padding: 0;
+
+    border: 0;
+    border-radius: 50%;
+
+    background: rgba(255, 255, 255, 0.45);
+    cursor: pointer;
+}
+
+.home-banner-dot.active {
+    width: 22px;
+    border-radius: 8px;
+    background: #ffffff;
+}
+
+
+/* ============================================================
+   02. TIÊU ĐỀ CHUNG CÁC KHU VỰC
+   ============================================================ */
+
+.home-section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    flex-wrap: wrap;
+    gap: 20px;
+
+    margin-bottom: 25px;
+}
+
+.home-section-heading h2 {
+    margin: 5px 0 8px;
+    font-size: 29px;
+    line-height: 1.3;
+}
+
+.home-section-heading p {
+    color: var(--muted, #64748b);
+    font-size: 14px;
+}
+
+.home-view-all {
+    color: #2563eb;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+#promotions,
+#bestSellers {
+    scroll-margin-top: 100px;
+}
+
+
+/* ============================================================
+   03. CHƯƠNG TRÌNH KHUYẾN MÃI
+   ============================================================ */
+
+.home-promotions {
+    padding: 36px 0 45px;
+}
+
+.home-promo-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.home-promo-card {
+    min-width: 0;
+    min-height: 220px;
+
+    padding: 25px;
+    border-radius: 16px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.promo-blue {
+    background: #dbeafe;
+    color: #1e3a8a;
+}
+
+.promo-purple {
+    background: #ede9fe;
+    color: #5b21b6;
+}
+
+.promo-orange {
+    background: #ffedd5;
+    color: #9a3412;
+}
+
+.home-promo-tag {
+    display: inline-block;
+    padding: 5px 10px;
+
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.65);
+
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+}
+
+.home-promo-card h3 {
+    margin: 15px 0 10px;
+    font-size: 20px;
+    line-height: 1.3;
+}
+
+.home-promo-card p {
+    font-size: 13px;
+    line-height: 1.6;
+    margin-bottom: 18px;
+}
+
+.home-promo-card a {
+    margin-top: auto;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: underline;
+}
+
+
+/* ============================================================
+   04. LAPTOP BÁN CHẠY
+   ============================================================ */
+
+.home-best-section {
+    padding: 35px 0 55px;
+}
+
+.home-best-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.home-best-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 12px;
+
+    padding: 18px;
+    background: #ffffff;
+
+    border: 1px solid #e2e8f0;
+    border-radius: 15px;
+
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.home-best-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.09);
+}
+
+.home-best-image {
+    position: relative;
+
+    height: 190px;
+    padding: 18px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: #f1f5f9;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.home-best-image img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+}
+
+.home-best-placeholder {
+    font-size: 78px;
+}
+
+.home-best-rank {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    z-index: 2;
+
+    padding: 6px 11px;
+    border-radius: 6px;
+
+    background: #dc2626;
+    color: #ffffff;
+
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.home-best-card h3 {
+    font-size: 18px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.home-best-price {
+    color: #dc2626;
+    font-size: 20px;
+    font-weight: 800;
+}
+
+.home-best-sold {
+    color: #15803d;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.home-best-button {
+    display: block;
+    margin-top: auto;
+    text-align: center;
+}
+
+
+/* ============================================================
+   05. DARK MODE
+   ============================================================ */
+
+[data-theme="dark"] .home-best-card {
+    background: #1e293b;
+    border-color: #334155;
+    color: #f1f5f9;
+}
+
+[data-theme="dark"] .home-best-image {
+    background: #334155;
+}
+
+[data-theme="dark"] .home-section-heading h2 {
+    color: #f1f5f9;
+}
+
+
+/* ============================================================
+   06. RESPONSIVE
+   ============================================================ */
+
+@media (max-width: 900px) {
+    .home-promo-grid,
+    .home-best-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 650px) {
+    .home-banner-slide {
+        grid-template-columns: 1fr;
+        gap: 10px;
+        padding: 28px 24px 66px;
+    }
+
+    .home-banner-visual {
+        display: none;
+    }
+
+    .home-banner {
+        min-height: 290px;
+    }
+
+    .home-banner-slide {
+        min-height: 290px;
+    }
+
+    .home-promo-grid,
+    .home-best-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .home-section-heading h2 {
+        font-size: 24px;
+    }
+}
+/* ==========================================
+   BANNER VÀ CHƯƠNG TRÌNH ĐỘNG
+   ========================================== */
+
+#managedBannerSection[hidden],
+#managedPromotionsSection[hidden],
+#staticBannerSection[hidden],
+[data-static-promotions][hidden] {
+    display: none !important;
+}
+
+/* Ảnh banner do Admin cấu hình */
+#managedBanner .home-banner-visual img {
+    display: block;
+    max-width: 100%;
+    max-height: 235px;
+    object-fit: contain;
+}
+
+/* Banner màu cam */
+.banner-orange {
+    background: linear-gradient(
+        120deg, #9a3412, #ea580c
+    );
+}
+
+/* Chương trình màu xanh lá */
+.promo-green {
+    background: #ccfbf1;
+    color: #115e59;
+}
+
+/* Ảnh trong chương trình */
+.managed-promo-image {
+    width: 100%;
+    height: 130px;
+    margin: 12px 0 4px;
+    object-fit: contain;
+    border-radius: 9px;
+}
+
+/* Responsive */
+@media (max-width: 650px) {
+    #managedBanner .home-banner-visual img {
+        max-height: 140px;
+    }
+}
+
+/* ================================================
+   LAPTOP NỔI BẬT THEO LƯỢT TIM
+   ================================================ */
+
+#featuredProducts {
+    padding: 35px 0 55px;
+    scroll-margin-top: 100px;
+}
+
+/* Nhãn TOP yêu thích */
+.featured-rank {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    z-index: 2;
+
+    padding: 6px 11px;
+
+    background: #e11d48;
+    color: #ffffff;
+
+    border-radius: 6px;
+
+    font-size: 12px;
+    font-weight: 800;
+
+    box-shadow: 0 3px 10px
+        rgba(225, 29, 72, 0.2);
+}
+
+/* Số lượt tim */
+.featured-like-count {
+    color: #e11d48;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+/* Hiệu ứng thẻ nổi bật */
+#featuredProducts .home-best-card:hover {
+    border-color: #fda4af;
+}
+
+/* Chế độ tối */
+[data-theme="dark"] .featured-like-count {
+    color: #fda4af;
+}

@@ -1,0 +1,48 @@
+/* QUẢN LÝ NỘI DUNG TRANG CHỦ */
+
+.home-management-form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-width: 900px;
+    gap: 16px;
+}
+
+.home-management-form label {
+    display: grid;
+    gap: 8px;
+    font-weight: 600;
+}
+
+.home-management-form input,
+.home-management-form select,
+.home-management-form textarea {
+    width: 100%;
+    padding: 11px 13px;
+    border: 1px solid var(--border, #e2e8f0);
+    border-radius: 8px;
+    font: inherit;
+    background: #ffffff;
+    color: #17233b;
+}
+
+.home-field-full {
+    grid-column: 1 / -1;
+}
+
+.home-image-preview {
+    display: block;
+    width: min(100%, 500px);
+    max-height: 240px;
+    object-fit: contain;
+    border-radius: 10px;
+}
+
+.home-image-preview[hidden] {
+    display: none !important;
+}
+
+@media (max-width: 700px) {
+    .home-management-form {
+        grid-template-columns: 1fr;
+    }
+}

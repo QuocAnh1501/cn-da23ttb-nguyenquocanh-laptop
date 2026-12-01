@@ -8,13 +8,19 @@
 
     <title>Laptop Store - Laptop chính hãng</title>
 
+    <link rel="stylesheet" href="assets/css/product-social.css">
+    <link rel="stylesheet" href="assets/css/home-sections.css">
     <link rel="stylesheet" href="assets/css/product-filters.css">
     <link rel="stylesheet" href="assets/css/style.css">
     <link rel="stylesheet" href="assets/css/chatbot.css">
+    <script src="assets/js/home-sections.js" defer></script>
     <script src="assets/js/main.js" defer></script>
     <script src="assets/js/header-auth.js" defer></script>
     <script src="assets/js/layout.js" defer></script>
     <script src="assets/js/chatbot.js" defer></script>
+    <script src="assets/js/home-content.js" defer></script>
+    <script src="assets/js/product-social.js" defer></script>
+    <script src="assets/js/featured-products.js" defer></script>
 </head>
 
 <body>
@@ -22,34 +28,296 @@
     <!-- HEADER -->
    <div id="site-header"></div>
 
-    <!-- BANNER -->
-    <section class="hero">
-        <div class="container hero-content">
-            <div>
-                <span class="eyebrow">
-                    LAPTOP CHO MỌI NHU CẦU
-                </span>
 
-                <h1>
-                    Tìm chiếc laptop
-                    <span>phù hợp với bạn</span>
-                </h1>
+    <!-- ==================================================
+        01. BANNER TRANG CHỦ
+        ================================================== -->
+    <section class="home-banner-section" id="staticBannerSection">
+        <div class="container">
 
-                <p>
-                    Khám phá laptop dành cho học tập,
-                    lập trình, làm việc và giải trí.
-                </p>
+            <div id="homeBanner" class="home-banner">
 
-                <a href="#products" class="btn-primary">
-                    Khám phá sản phẩm
-                </a>
-            </div>
+                <!-- Banner 1: Giới thiệu cửa hàng -->
+                <div class="home-banner-slide banner-blue">
+                    <div class="home-banner-content">
+                        <span class="home-banner-label">
+                            LAPTOP STORE
+                        </span>
 
-            <div class="hero-image" aria-hidden="true">
-                💻
+                        <h1>Laptop phù hợp với mọi nhu cầu</h1>
+
+                        <p>
+                            Khám phá laptop dành cho học tập,
+                            lập trình, làm việc và gaming.
+                        </p>
+
+                        <a href="#products" class="home-banner-btn">
+                            Khám phá sản phẩm
+                        </a>
+                    </div>
+
+                    <div class="home-banner-visual"
+                        aria-hidden="true">💻</div>
+                </div>
+
+                <!-- Banner 2: Laptop bán chạy -->
+                <div class="home-banner-slide banner-purple" hidden>
+                    <div class="home-banner-content">
+                        <span class="home-banner-label">
+                            ĐƯỢC KHÁCH HÀNG LỰA CHỌN
+                        </span>
+
+                        <h2>Khám phá laptop bán chạy</h2>
+
+                        <p>
+                            Xem các mẫu laptop có số lượng
+                            bán thành công cao tại cửa hàng.
+                        </p>
+
+                        <a href="#bestSellers" class="home-banner-btn">
+                            Xem sản phẩm bán chạy
+                        </a>
+                    </div>
+
+                    <div class="home-banner-visual"
+                        aria-hidden="true">🔥</div>
+                </div>
+
+                <!-- Banner 3: Tư vấn AI -->
+                <div class="home-banner-slide banner-green" hidden>
+                    <div class="home-banner-content">
+                        <span class="home-banner-label">
+                            HỖ TRỢ TƯ VẤN AI
+                        </span>
+
+                        <h2>Chưa biết chọn laptop nào?</h2>
+
+                        <p>
+                            Chatbot AI giúp bạn tham khảo laptop
+                            theo ngân sách và nhu cầu sử dụng.
+                        </p>
+
+                        <a href="#products" class="home-banner-btn">
+                            Tìm laptop phù hợp
+                        </a>
+                    </div>
+
+                    <div class="home-banner-visual"
+                        aria-hidden="true">🤖</div>
+                </div>
+
+                <!-- Nút điều khiển banner -->
+                <div class="home-banner-controls">
+                    <button
+                        type="button"
+                        id="bannerPrev"
+                        aria-label="Banner trước">‹</button>
+
+                    <div id="bannerDots" class="home-banner-dots"></div>
+
+                    <button
+                        type="button"
+                        id="bannerNext"
+                        aria-label="Banner tiếp theo">›</button>
+                </div>
+
             </div>
         </div>
     </section>
+<!-- Banner được Admin quản lý từ MariaDB -->
+<section
+    id="managedBannerSection"
+    class="home-banner-section"
+    hidden>
+    <div class="container">
+        <div id="managedBanner" class="home-banner"></div>
+    </div>
+</section>
+<!-- ==================================================
+     02. CHƯƠNG TRÌNH KHUYẾN MÃI
+     ================================================== -->
+<section class="home-promotions"
+         id="promotions"
+         data-static-promotions>
+    <div class="container">
+
+        <div class="home-section-heading">
+            <div>
+                <span class="eyebrow">LAPTOP STORE</span>
+                <h2>🎁 Chương trình khuyến mãi</h2>
+                <p>
+                    Khám phá các chương trình và
+                    hoạt động hỗ trợ mua sắm.
+                </p>
+            </div>
+        </div>
+
+        <div class="home-promo-grid">
+
+            <!-- Chương trình 1 -->
+            <article class="home-promo-card promo-blue">
+                <span class="home-promo-tag">
+                    KHÁM PHÁ
+                </span>
+
+                <h3>Laptop dành cho học tập</h3>
+
+                <p>
+                    Tham khảo những mẫu laptop phù hợp
+                    với nhu cầu học tập và lập trình.
+                </p>
+
+                <a href="#products">
+                    Xem laptop
+                </a>
+            </article>
+
+            <!-- Chương trình 2 -->
+            <article class="home-promo-card promo-purple">
+                <span class="home-promo-tag">
+                    SẢN PHẨM MỚI
+                </span>
+
+                <h3>Khám phá những mẫu laptop mới</h3>
+
+                <p>
+                    Cập nhật các dòng laptop mới
+                    được bổ sung vào cửa hàng.
+                </p>
+
+                <a href="#products">
+                    Khám phá ngay
+                </a>
+            </article>
+
+            <!-- Chương trình 3 -->
+            <article class="home-promo-card promo-orange">
+                <span class="home-promo-tag">
+                    HỖ TRỢ KHÁCH HÀNG
+                </span>
+
+                <h3>Tư vấn laptop cùng AI</h3>
+
+                <p>
+                    Tham khảo sản phẩm theo mức ngân sách,
+                    cấu hình và nhu cầu sử dụng.
+                </p>
+
+                <a href="#products">
+                    Tìm sản phẩm
+                </a>
+            </article>
+
+        </div>
+
+    </div>
+</section>
+
+<!-- Chương trình được Admin quản lý từ MariaDB -->
+<section
+    id="managedPromotionsSection"
+    class="home-promotions"
+    hidden>
+    <div class="container">
+        <div class="home-section-heading">
+            <div>
+                <span class="eyebrow">LAPTOP STORE</span>
+                <h2>🎁 Chương trình khuyến mãi</h2>
+            </div>
+        </div>
+
+        <div id="managedPromotions"
+             class="home-promo-grid"></div>
+    </div>
+</section>
+<!-- ==================================================
+     03. SẢN PHẨM BÁN CHẠY
+     ================================================== -->
+<section class="home-best-section" id="bestSellers">
+    <div class="container">
+
+        <div class="home-section-heading">
+            <div>
+                <span class="eyebrow">
+                    ĐƯỢC KHÁCH HÀNG LỰA CHỌN
+                </span>
+
+                <h2>🔥 Laptop bán chạy</h2>
+
+                <p>
+                    Xếp hạng theo số lượng laptop
+                    đã giao và thanh toán thành công.
+                </p>
+            </div>
+
+            <a href="#products" class="home-view-all">
+                Xem tất cả sản phẩm
+            </a>
+        </div>
+
+        <!-- Trạng thái tải dữ liệu -->
+        <p id="bestSellersStatus"
+           class="status-message"
+           role="status">
+            Đang tải sản phẩm bán chạy...
+        </p>
+
+        <!-- JavaScript tự tạo các thẻ laptop -->
+        <div id="bestSellersList"
+             class="home-best-grid">
+        </div>
+
+    </div>
+</section>
+
+<!-- =============================================
+     SẢN PHẨM NỔI BẬT THEO LƯỢT YÊU THÍCH
+     ============================================= -->
+
+<section class="home-best-section" id="featuredProducts">
+
+    <div class="container">
+
+        <div class="home-section-heading">
+
+            <div>
+                <span class="eyebrow">
+                    ĐƯỢC KHÁCH HÀNG YÊU THÍCH
+                </span>
+
+                <h2>❤️ Laptop nổi bật</h2>
+
+                <p>
+                    Những mẫu laptop có nhiều lượt
+                    yêu thích nhất tại cửa hàng.
+                </p>
+            </div>
+
+            <a href="#products" class="home-view-all">
+                Xem tất cả sản phẩm
+            </a>
+
+        </div>
+
+        <!-- Trạng thái tải dữ liệu -->
+        <p
+            id="featuredProductsStatus"
+            class="status-message"
+            role="status"
+        >
+            Đang tải sản phẩm nổi bật...
+        </p>
+
+        <!-- Danh sách laptop -->
+        <div
+            id="featuredProductsList"
+            class="home-best-grid"
+        >
+        </div>
+
+    </div>
+
+</section>
 
     <!-- PRODUCT LIST -->
     <section class="products-section" id="products">

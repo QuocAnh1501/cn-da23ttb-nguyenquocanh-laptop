@@ -22,5 +22,4 @@ function errorMiddleware(err, req, res, next) {
         message
     });
 }
-
 module.exports = errorMiddleware;

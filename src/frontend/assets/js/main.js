@@ -100,7 +100,26 @@ function renderProducts(products) {
 
         const card = document.createElement("article");
         card.className = "product-card";
+        // ===========================================
+// NÚT THẢ TIM TRÊN THẺ LAPTOP
+// ===========================================
 
+const likeButton = document.createElement("button");
+
+likeButton.type = "button";
+likeButton.className = "social-like-btn product-like-btn";
+likeButton.dataset.socialLike = "";
+likeButton.dataset.productId = String(product.id);
+
+likeButton.textContent = "♡ 0";
+likeButton.setAttribute("aria-pressed", "false");
+likeButton.setAttribute(
+    "aria-label",
+    `Yêu thích sản phẩm ${product.name}`
+);
+
+// Đặt nút tim ở góc trên bên phải thẻ sản phẩm
+card.appendChild(likeButton);
         // ----------------------------------------------------
         // 4.2. Hiển thị nhãn MỚI nếu Admin đã đánh dấu
         // ----------------------------------------------------
@@ -227,6 +246,8 @@ function renderProducts(products) {
 
         productList.appendChild(card);
     });
+    // Cập nhật trạng thái và số tim sau khi lọc sản phẩm
+window.LaptopSocial?.refreshButtons();
 }
 
 

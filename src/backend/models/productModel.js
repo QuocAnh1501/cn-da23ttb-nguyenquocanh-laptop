@@ -283,10 +283,51 @@ async function softDelete(id) {
 // 06. XUẤT CÁC HÀM MODEL
 // ============================================================
 
+// ============================================================
+// 07. LẤY SẢN PHẨM BÁN CHẠY
+// Chỉ tính đơn đã giao và đã thanh toán
+// ============================================================
+
+async function getBestSellers(limit = 6) {
+    const [rows] = await pool.query(
+        `SELECT
+            p.id,
+            p.name,
+            p.brand,
+            p.price,
+            p.stock,
+            p.image_url,
+            p.is_new,
+            sales.sold_quantity
+         FROM (
+            SELECT
+                oi.product_id,
+                SUM(oi.quantity) AS sold_quantity
+            FROM order_items oi
+            INNER JOIN orders o
+                ON o.id = oi.order_id
+            WHERE o.status = 'delivered'
+              AND o.payment_status = 'paid'
+            GROUP BY oi.product_id
+         ) AS sales
+         INNER JOIN products p
+             ON p.id = sales.product_id
+         WHERE p.is_active = 1
+         ORDER BY
+             sales.sold_quantity DESC,
+             p.id DESC
+         LIMIT ?`,
+        [limit]
+    );
+
+    return rows;
+}
+
 module.exports = {
     getAll,
     getById,
     create,
     update,
-    softDelete
+    softDelete,
+    getBestSellers
 };
