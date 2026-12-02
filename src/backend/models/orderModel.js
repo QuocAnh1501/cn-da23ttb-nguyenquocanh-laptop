@@ -30,18 +30,26 @@ async function getCartItemsForUpdate(connection, cartId) {
 
 // 3. Lấy thông tin laptop và khóa sản phẩm
 async function getProductForUpdate(connection, productId) {
-    const [rows] = await connection.query(
-        `SELECT id, name, price, stock, is_active
-         FROM products
-         WHERE id = ?
-         FOR UPDATE`,
-        [productId]
-    );
+const [rows] = await connection.query(
+    `SELECT
+        id,
+        name,
+        price,
+        auto_discount_percent,
+        stock,
+        is_active
+     FROM products
+     WHERE id = ?
+     FOR UPDATE`,
+    [productId]
+);
 
     return rows[0] || null;
 }
 
 // 4. Tạo đơn hàng
+
+
 
 async function createOrder(connection, order) {
     const {
@@ -50,21 +58,47 @@ async function createOrder(connection, order) {
         receiverPhone,
         shippingAddress,
         totalAmount,
-        paymentMethod
+        paymentMethod,
+        subtotalAmount,
+        discountAmount,
+        automaticDiscountAmount,
+        couponDiscountAmount,
+        shippingFee,
+        promotionId,
+        promotionCode
     } = order;
 
     const [result] = await connection.query(
-        `INSERT INTO orders
-         (user_id, receiver_name, receiver_phone,
-          shipping_address, total_amount, payment_method)
-         VALUES (?, ?, ?, ?, ?, ?)`,
+        `INSERT INTO orders (
+            user_id,
+            receiver_name,
+            receiver_phone,
+            shipping_address,
+            total_amount,
+            payment_method,
+            subtotal_amount,
+            discount_amount,
+            automatic_discount_amount,
+            coupon_discount_amount,
+            shipping_fee,
+            promotion_id,
+            promotion_code
+        )
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
             userId,
             receiverName,
             receiverPhone,
             shippingAddress,
             totalAmount,
-            paymentMethod
+            paymentMethod,
+            subtotalAmount,
+            discountAmount,
+            automaticDiscountAmount,
+            couponDiscountAmount,
+            shippingFee,
+            promotionId,
+            promotionCode
         ]
     );
 

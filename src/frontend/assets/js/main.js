@@ -66,7 +66,135 @@ function normalizeText(value) {
         .trim();
 }
 
+// ============================================================
+// PHÂN TÍCH TỪ KHÓA TÌM KIẾM THEO GIÁ
+// ============================================================
 
+function parseSearchQuery(rawQuery) {
+    let text = normalizeText(rawQuery);
+
+    // Mặc định không giới hạn giá
+    let priceMatches = () => true;
+
+    // Quy đổi triệu, tỷ ra VND
+    function toVND(numberText, unit) {
+        const number = Number(numberText.replace(",", "."));
+
+        const multiplier = ["ty", "ti"].includes(unit)
+            ? 1000000000
+            : 1000000;
+
+        return Math.round(number * multiplier);
+    }
+
+    // 1. Khoảng giá: 15-20tr, từ 10 đến 20 triệu
+    const range = text.match(
+        /(?:\btu\s+)?(\d+(?:[.,]\d+)?)\s*(trieu|tr|ty|ti)?\s*(?:den|toi|-)\s*(\d+(?:[.,]\d+)?)\s*(trieu|tr|ty|ti)\b/
+    );
+
+    if (range) {
+        const first = toVND(
+            range[1],
+            range[2] || range[4]
+        );
+
+        const second = toVND(range[3], range[4]);
+
+        const min = Math.min(first, second);
+        const max = Math.max(first, second);
+
+        priceMatches = price =>
+            price >= min && price <= max;
+
+        text = text.replace(range[0], " ");
+
+    } else {
+
+        // 2. Dưới 20tr, trên 30 triệu, từ 15tr
+        const bound = text.match(
+            /\b(duoi|tren|tu)\s+(\d+(?:[.,]\d+)?)\s*(trieu|tr|ty|ti)\b/
+        );
+
+        if (bound) {
+            const amount = toVND(
+                bound[2],
+                bound[3]
+            );
+
+            if (bound[1] === "duoi") {
+                priceMatches = price => price < amount;
+            } else if (bound[1] === "tren") {
+                priceMatches = price => price > amount;
+            } else {
+                priceMatches = price => price >= amount;
+            }
+
+            text = text.replace(bound[0], " ");
+
+        } else {
+
+            // 3. Giá chính xác theo VND
+            // Ví dụ: 22900000 hoặc 22.900.000
+            const vnd = text.match(
+                /\b(?:gia\s+)?(\d{1,3}(?:\.\d{3}){2,3}|\d{6,12})\s*(?:vnd|dong|d)?\b/
+            );
+
+            if (vnd) {
+                const amount = Number(
+                    vnd[1].replace(/\./g, "")
+                );
+
+                priceMatches = price =>
+                    price === amount;
+
+                text = text.replace(vnd[0], " ");
+
+            } else {
+
+                // 4. Giá dạng 15tr hoặc 22,9 triệu
+                const single = text.match(
+                    /\b(?:gia\s+)?(\d+(?:[.,]\d+)?)\s*(trieu|tr|ty|ti)\b/
+                );
+
+                if (single) {
+                    const amount = toVND(
+                        single[1],
+                        single[2]
+                    );
+
+                    const decimalCount =
+                        single[1].match(/[.,](\d+)$/)?.[1].length || 0;
+
+                    const multiplier =
+                        ["ty", "ti"].includes(single[2])
+                            ? 1000000000
+                            : 1000000;
+
+                    const step =
+                        multiplier / Math.pow(10, decimalCount);
+
+                    // Ví dụ 15tr: từ 15 đến dưới 16 triệu
+                    priceMatches = price =>
+                        price >= amount &&
+                        price < amount + step;
+
+                    text = text.replace(single[0], " ");
+                }
+            }
+        }
+    }
+
+    // Tách các từ khóa còn lại
+    const terms = text
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean);
+
+    return {
+        terms,
+        priceMatches
+    };
+}
 
 /* ============================================================
    04. HIỂN THỊ DANH SÁCH SẢN PHẨM
@@ -199,9 +327,40 @@ card.appendChild(likeButton);
         // 4.6. Giá bán
         // ----------------------------------------------------
 
+
         const price = document.createElement("p");
         price.className = "product-price";
-        price.textContent = formatPrice(product.price);
+
+        const originalPrice = Number(product.price);
+        const percent = Number(
+            product.auto_discount_percent || 0
+        );
+
+        if (percent > 0) {
+            const discountedPrice = Math.round(
+                originalPrice * (1 - percent / 100)
+            );
+
+            const oldPrice = document.createElement("del");
+            oldPrice.textContent = formatPrice(originalPrice);
+            oldPrice.style.color = "#94a3b8";
+            oldPrice.style.fontSize = "13px";
+            oldPrice.style.marginRight = "8px";
+
+            const newPrice = document.createElement("strong");
+            newPrice.textContent = formatPrice(discountedPrice);
+            newPrice.style.color = "#dc2626";
+
+            const badge = document.createElement("span");
+            badge.textContent = ` Giảm ${percent}%`;
+            badge.style.color = "#15803d";
+            badge.style.fontSize = "12px";
+
+            price.append(oldPrice, newPrice, badge);
+        } else {
+            price.textContent = formatPrice(originalPrice);
+        }
+
 
         // ----------------------------------------------------
         // 4.7. Số lượng tồn kho
@@ -327,9 +486,12 @@ async function loadCategories() {
             categoryFilterList.appendChild(label);
         });
 
-        // Cập nhật lại danh sách theo bộ lọc
-        applyProductFilters();
+            // Xóa luôn từ khóa tìm kiếm
+            if (searchInput) {
+                searchInput.value = "";
+            }
 
+applyProductFilters();
     } catch (error) {
         console.error("Lỗi tải danh mục:", error);
 
@@ -397,51 +559,66 @@ function getSelectedPriceRanges() {
 // Kết hợp tìm kiếm + danh mục + giá tiền
 // ============================================================
 
+
+// ============================================================
+// TÌM KIẾM VÀ LỌC LAPTOP ĐA TIÊU CHÍ
+// ============================================================
+
 function applyProductFilters() {
 
-    // --------------------------------------------------------
-    // 8.1. Lấy từ khóa tìm kiếm
-    // --------------------------------------------------------
-
-    const keyword = normalizeText(
+    // 1. Phân tích nội dung ô tìm kiếm
+    const search = parseSearchQuery(
         searchInput?.value || ""
     );
 
-    // --------------------------------------------------------
-    // 8.2. Lấy danh mục đang chọn
-    // --------------------------------------------------------
-
+    // 2. Lấy danh mục đã chọn bằng checkbox
     const selectedCategories =
         getSelectedCategories();
 
-    // --------------------------------------------------------
-    // 8.3. Lấy khoảng giá đang chọn
-    // --------------------------------------------------------
-
+    // 3. Lấy khoảng giá đã chọn bằng checkbox
     const selectedPriceRanges =
         getSelectedPriceRanges();
 
-    // --------------------------------------------------------
-    // 8.4. Lọc từ danh sách sản phẩm gốc
-    // --------------------------------------------------------
-
+    // 4. Lọc trên danh sách sản phẩm đã tải
     const filteredProducts = allProducts.filter(product => {
 
-        // A. LỌC THEO TỪ KHÓA TÌM KIẾM
+        // ----------------------------------------
+        // A. TÌM THEO TÊN, HÃNG, DANH MỤC,
+        // CPU, RAM, SSD, GPU, MÀN HÌNH
+        // ----------------------------------------
 
         const searchText = normalizeText([
             product.name,
             product.brand,
-            product.model
+            product.model,
+            product.category_name,
+            product.cpu,
+            product.ram,
+            product.storage,
+            product.gpu,
+            product.screen_size,
+            product.description,
+
+            // Bổ sung tên trường cấu hình
+            `cpu ${product.cpu || ""}`,
+            `ram ${product.ram || ""}`,
+            `o cung ${product.storage || ""}`,
+            `gpu ${product.gpu || ""}`,
+            `man hinh ${product.screen_size || ""}`
         ]
             .filter(Boolean)
-            .join(" "));
+            .join(" ")
+        );
 
-        const matchesSearch =
-            keyword === "" ||
-            searchText.includes(keyword);
+        // Tất cả từ khóa phải xuất hiện,
+        // nhưng không cần nằm liền nhau
+        const matchesSearch = search.terms.every(
+            term => searchText.includes(term)
+        );
 
-        // B. LỌC THEO DANH MỤC
+        // ----------------------------------------
+        // B. LỌC THEO DANH MỤC CHECKBOX
+        // ----------------------------------------
 
         const matchesCategory =
             selectedCategories.size === 0 ||
@@ -449,34 +626,41 @@ function applyProductFilters() {
                 Number(product.category_id)
             );
 
-        // C. LỌC THEO KHOẢNG GIÁ
+        // ----------------------------------------
+        // C. LỌC THEO KHOẢNG GIÁ CHECKBOX
+        // ----------------------------------------
 
         const productPrice = Number(product.price);
 
-        const matchesPrice =
+        const matchesPriceCheckbox =
             selectedPriceRanges.length === 0 ||
-            selectedPriceRanges.some(range => {
+            selectedPriceRanges.some(range => (
+                Number.isFinite(productPrice) &&
+                productPrice >= range.min &&
+                productPrice < range.max
+            ));
 
-                return (
-                    Number.isFinite(productPrice) &&
-                    productPrice >= range.min &&
-                    productPrice < range.max
-                );
-            });
+        // ----------------------------------------
+        // D. LỌC GIÁ ĐƯỢC NHẬP TRONG Ô TÌM KIẾM
+        // ----------------------------------------
 
-        // D. SẢN PHẨM PHẢI THỎA MÃN CẢ BA ĐIỀU KIỆN
+        const matchesSearchPrice =
+            Number.isFinite(productPrice) &&
+            search.priceMatches(productPrice);
+
+        // ----------------------------------------
+        // E. KẾT HỢP CÁC ĐIỀU KIỆN
+        // ----------------------------------------
 
         return (
             matchesSearch &&
             matchesCategory &&
-            matchesPrice
+            matchesPriceCheckbox &&
+            matchesSearchPrice
         );
     });
 
-    // --------------------------------------------------------
-    // 8.5. Hiển thị kết quả sau khi lọc
-    // --------------------------------------------------------
-
+    // 5. Hiển thị kết quả
     renderProducts(filteredProducts);
 }
 

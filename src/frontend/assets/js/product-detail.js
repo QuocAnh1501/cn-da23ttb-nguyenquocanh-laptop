@@ -25,7 +25,23 @@ function formatPrice(price) {
 function showProduct(product) {
     setText("detailsName", product.name);
     setText("detailsBrand", product.brand);
-    setText("detailsPrice", formatPrice(product.price));
+const discountPercent = Number(
+    product.auto_discount_percent || 0
+);
+
+const salePrice = Math.round(
+    Number(product.price) *
+    (1 - discountPercent / 100)
+);
+
+setText(
+    "detailsPrice",
+    discountPercent > 0
+        ? `${formatPrice(salePrice)} ` +
+          `(Giá gốc: ${formatPrice(product.price)} ` +
+          `- Giảm ${discountPercent}%)`
+        : formatPrice(product.price)
+);
 
     setText(
         "detailsStock",

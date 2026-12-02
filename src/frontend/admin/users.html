@@ -1,0 +1,242 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Quản lý người dùng - Laptop Store Admin</title>
+
+    <link rel="stylesheet"
+          href="../assets/css/admin.css">
+
+    <link rel="stylesheet"
+          href="../assets/css/admin-management.css">
+
+    <link rel="stylesheet"
+          href="../assets/css/inventory-users.css">
+
+    <script src="../assets/js/admin/management-common.js"
+            defer></script>
+
+    <script src="../assets/js/admin/users.js"
+            defer></script>
+</head>
+
+<body>
+
+    <p id="adminStatus"
+       class="admin-status"
+       role="status">
+        Đang kiểm tra quyền Admin...
+    </p>
+
+    <div id="adminApp" class="admin-layout" hidden>
+
+        <!-- MENU QUẢN TRỊ -->
+        <aside class="admin-sidebar">
+
+            <a href="products.html" class="admin-logo">
+                💻 Laptop Store
+                <small>ADMIN PANEL</small>
+            </a>
+
+            <nav class="admin-menu">
+
+                <a href="products.html">
+                    📦 Quản lý sản phẩm
+                </a>
+
+                <a href="inventory.html">
+                    🏬 Quản lý tồn kho
+                </a>
+
+                <a href="categories.html">
+                    📁 Quản lý danh mục
+                </a>
+
+                <a href="orders.html">
+                    🧾 Quản lý đơn hàng
+                </a>
+
+                <a href="users.html"
+                   class="active"
+                   aria-current="page">
+                    👥 Quản lý người dùng
+                </a>
+                <a href="showcase.html">
+                    ⭐ Nổi bật & bán chạy
+                </a>
+                <a href="pricing.html">
+                    🎟️ Mã giảm giá & phí ship
+                </a>
+                <a href="revenue.html">
+                    📊 Thống kê doanh thu
+                </a>
+
+                <a href="home-content.html">
+                    🎨 Quản lý trang chủ
+                </a>
+
+                <a href="../index.html">
+                    🏠 Xem cửa hàng
+                </a>
+
+            </nav>
+
+            <div class="sidebar-bottom">
+
+                <span id="adminName"></span>
+
+                <button type="button" id="adminLogout">
+                    Đăng xuất
+                </button>
+
+            </div>
+        </aside>
+
+        <!-- NỘI DUNG -->
+        <div class="admin-main">
+
+            <header class="admin-topbar">
+
+                <div>
+                    <span>HỆ THỐNG QUẢN TRỊ</span>
+                    <h2>Quản lý người dùng</h2>
+                </div>
+
+                <div class="admin-avatar">
+                    👤 Admin
+                </div>
+
+            </header>
+
+            <main class="admin-content user-admin">
+
+                <div class="admin-page-title">
+
+                    <h1>👥 Tài khoản người dùng</h1>
+
+                    <p>
+                        Theo dõi khách hàng, đơn hàng,
+                        trạng thái và quản lý tài khoản.
+                    </p>
+
+                </div>
+
+                <!-- THỐNG KÊ -->
+                <section class="admin-stats stat-three">
+
+                    <div class="stat-card">
+                        <span>Tổng tài khoản khách</span>
+                        <strong id="userCount">0</strong>
+                    </div>
+
+                    <div class="stat-card">
+                        <span>Đang hoạt động</span>
+                        <strong id="userActive">0</strong>
+                    </div>
+
+                    <div class="stat-card">
+                        <span>Đã khóa</span>
+                        <strong id="userLocked">0</strong>
+                    </div>
+
+                </section>
+
+                <!-- DANH SÁCH TÀI KHOẢN -->
+                <section class="admin-panel">
+
+                    <div class="panel-heading">
+
+                        <h2>Danh sách tài khoản</h2>
+
+                        <div class="admin-toolbar">
+
+                            <input
+                                id="userSearch"
+                                type="search"
+                                placeholder="Tìm tên, email, SĐT..."
+                            >
+
+                            <select id="userFilter">
+
+                                <option value="all">
+                                    Tất cả tài khoản
+                                </option>
+
+                                <option value="active">
+                                    Đang hoạt động
+                                </option>
+
+                                <option value="locked">
+                                    Đã khóa
+                                </option>
+
+                                <option value="customer">
+                                    Khách hàng
+                                </option>
+
+                                <option value="admin">
+                                    Quản trị viên
+                                </option>
+
+                            </select>
+
+                            <button
+                                type="button"
+                                id="userReload"
+                                class="admin-orders-btn">
+                                Làm mới
+                            </button>
+
+                        </div>
+                    </div>
+
+                    <p class="management-note">
+                        Không xóa tài khoản để giữ
+                        lịch sử đơn hàng.
+                        Tài khoản bị khóa sẽ không
+                        thể đăng nhập và sử dụng
+                        các API yêu cầu xác thực.
+                    </p>
+
+                    <p id="userMessage"
+                       class="management-message"
+                       role="status"
+                       aria-live="polite"></p>
+
+                    <div class="admin-table-wrap">
+
+                        <table class="admin-table">
+
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Họ tên</th>
+                                    <th>Email</th>
+                                    <th>Điện thoại</th>
+                                    <th>Vai trò</th>
+                                    <th>Số đơn</th>
+                                    <th>Ngày đăng ký</th>
+                                    <th>Địa chỉ</th>
+                                    <th>Trạng thái</th>
+                                    <th>Thao tác</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="userTable"></tbody>
+
+                        </table>
+
+                    </div>
+
+                </section>
+
+            </main>
+        </div>
+    </div>
+
+</body>
+</html>

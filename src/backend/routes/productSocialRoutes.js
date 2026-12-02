@@ -62,5 +62,28 @@ router.delete(
     authenticate,
     controller.deleteComment
 );
+// ================================================
+// ĐÁNH GIÁ 1-5 SAO SẢN PHẨM
+// ================================================
+
+// Công khai: xem điểm trung bình
+router.get(
+    "/products/:productId/rating-summary",
+    controller.ratingSummary
+);
+
+// Đăng nhập: kiểm tra quyền đánh giá
+router.get(
+    "/products/:productId/review-access",
+    authenticate,
+    controller.reviewAccess
+);
+
+// Đăng nhập và đã mua: chấm hoặc sửa số sao
+router.put(
+    "/products/:productId/rating",
+    authenticate,
+    controller.submitRating
+);
 
 module.exports = router;

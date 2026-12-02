@@ -53,6 +53,7 @@ loginForm.addEventListener("submit", async (event) => {
             "cart.html",
             "checkout.html",
             "orders.html",
+            "favorites.html",
             "admin/products.html"
         ];
 

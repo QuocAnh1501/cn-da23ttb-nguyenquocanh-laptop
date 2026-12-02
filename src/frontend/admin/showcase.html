@@ -1,0 +1,319 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Quản lý nổi bật và bán chạy - Laptop Store</title>
+
+    <link rel="stylesheet"
+          href="../assets/css/admin.css">
+
+    <link rel="stylesheet"
+          href="../assets/css/admin-management.css">
+
+    <style>
+        .showcase-note {
+            color: #64748b;
+            line-height: 1.6;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        .showcase-section {
+            margin-bottom: 25px;
+        }
+
+        .showcase-toolbar input {
+            padding: 11px 13px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font: inherit;
+            width: 280px;
+            max-width: 100%;
+        }
+
+        .showcase-select {
+            padding: 9px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            background: #fff;
+            color: #17233b;
+            font: inherit;
+            min-width: 165px;
+        }
+
+        .showcase-select:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .showcase-product-name {
+            font-weight: 700;
+        }
+
+        .showcase-product-brand {
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .showcase-number {
+            font-weight: 700;
+            color: #2563eb;
+        }
+
+        .showcase-warning {
+            color: #b45309;
+            font-size: 13px;
+        }
+
+        .showcase-stat-grid {
+            grid-template-columns:
+                repeat(4, minmax(0, 1fr));
+        }
+
+        @media (max-width: 900px) {
+            .showcase-stat-grid {
+                grid-template-columns:
+                    repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 600px) {
+            .showcase-stat-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+
+    <script src="../assets/js/admin/management-common.js"
+            defer></script>
+
+    <script src="../assets/js/admin/showcase.js"
+            defer></script>
+</head>
+
+<body>
+
+    <p id="adminStatus"
+       class="admin-status"
+       role="status">
+        Đang kiểm tra quyền Admin...
+    </p>
+
+    <div id="adminApp" class="admin-layout" hidden>
+
+        <!-- SIDEBAR -->
+        <aside class="admin-sidebar">
+
+            <a href="products.html" class="admin-logo">
+                💻 Laptop Store
+                <small>ADMIN PANEL</small>
+            </a>
+
+            <nav class="admin-menu">
+
+                <a href="products.html">
+                    📦 Quản lý sản phẩm
+                </a>
+
+                <a href="inventory.html">
+                    🏬 Quản lý tồn kho
+                </a>
+
+                <a href="categories.html">
+                    📁 Quản lý danh mục
+                </a>
+
+                <a href="orders.html">
+                    🧾 Quản lý đơn hàng
+                </a>
+
+                <a href="users.html">
+                    👥 Quản lý người dùng
+                </a>
+
+                <a href="showcase.html"
+                   class="active"
+                   aria-current="page">
+                    ⭐ Nổi bật & bán chạy
+                </a>
+                <a href="pricing.html">
+                    🎟️ Mã giảm giá & phí ship
+                </a>
+                <a href="revenue.html">
+                    📊 Thống kê doanh thu
+                </a>
+
+                <a href="home-content.html">
+                    🎨 Quản lý trang chủ
+                </a>
+
+                <a href="../index.html">
+                    🏠 Xem cửa hàng
+                </a>
+
+            </nav>
+
+            <div class="sidebar-bottom">
+                <span id="adminName"></span>
+
+                <button id="adminLogout"
+                        type="button">
+                    Đăng xuất
+                </button>
+            </div>
+        </aside>
+
+        <!-- NỘI DUNG -->
+        <div class="admin-main">
+
+            <header class="admin-topbar">
+                <div>
+                    <span>HỆ THỐNG QUẢN TRỊ</span>
+                    <h2>Quản lý nổi bật và bán chạy</h2>
+                </div>
+
+                <div class="admin-avatar">
+                    👤 Admin
+                </div>
+            </header>
+
+            <main class="admin-content">
+
+                <div class="admin-page-title">
+                    <h1>⭐ Sản phẩm nổi bật & bán chạy</h1>
+
+                    <p>
+                        Điều chỉnh sản phẩm được giới thiệu
+                        trên trang chủ Laptop Store.
+                    </p>
+                </div>
+
+                <!-- THỐNG KÊ -->
+                <section class="admin-stats showcase-stat-grid">
+
+                    <div class="stat-card">
+                        <span>Laptop được ghim nổi bật</span>
+                        <strong id="featuredPinned">0</strong>
+                    </div>
+
+                    <div class="stat-card">
+                        <span>Laptop bị ẩn khỏi nổi bật</span>
+                        <strong id="featuredHidden">0</strong>
+                    </div>
+
+                    <div class="stat-card">
+                        <span>Laptop có doanh số hợp lệ</span>
+                        <strong id="bestEligible">0</strong>
+                    </div>
+
+                    <div class="stat-card">
+                        <span>Laptop bị ẩn khỏi bán chạy</span>
+                        <strong id="bestHidden">0</strong>
+                    </div>
+
+                </section>
+
+                <!-- TÌM KIẾM -->
+                <section class="admin-panel showcase-section">
+
+                    <div class="panel-heading">
+                        <h2>Tìm kiếm sản phẩm</h2>
+
+                        <div class="admin-toolbar showcase-toolbar">
+
+                            <input
+                                id="showcaseSearch"
+                                type="search"
+                                placeholder="Tên laptop, hãng..."
+                            >
+
+                            <button id="showcaseReload"
+                                    type="button"
+                                    class="admin-orders-btn">
+                                Làm mới
+                            </button>
+                        </div>
+                    </div>
+
+                    <p id="showcaseMessage"
+                       class="management-message"
+                       role="status"
+                       aria-live="polite"></p>
+
+                </section>
+
+                <!-- SẢN PHẨM NỔI BẬT -->
+                <section class="admin-panel showcase-section">
+
+                    <h2>❤️ Quản lý laptop nổi bật</h2>
+
+                    <p class="showcase-note">
+                        <strong>Tự động:</strong> hiển thị
+                        theo lượt tim.
+                        <strong>Ghim:</strong> ưu tiên
+                        sản phẩm do Admin chọn.
+                        <strong>Ẩn:</strong> không xuất hiện
+                        trong khu vực nổi bật.
+                        Trang chủ hiển thị tối đa 6 laptop.
+                    </p>
+
+                    <div class="admin-table-wrap">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Tên laptop</th>
+                                    <th>Giá</th>
+                                    <th>Lượt tim</th>
+                                    <th>Chế độ</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="featuredAdminTable"></tbody>
+                        </table>
+                    </div>
+
+                </section>
+
+                <!-- SẢN PHẨM BÁN CHẠY -->
+                <section class="admin-panel showcase-section">
+
+                    <h2>🔥 Quản lý laptop bán chạy</h2>
+
+                    <p class="showcase-note">
+                        Chỉ sản phẩm đã có đơn giao và
+                        thanh toán thành công mới đủ
+                        điều kiện xuất hiện.
+                        Admin có thể ẩn hoặc hiển thị,
+                        không được sửa số lượng đã bán.
+                        Tối đa 6 laptop trên trang chủ.
+                    </p>
+
+                    <div class="admin-table-wrap">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Tên laptop</th>
+                                    <th>Giá</th>
+                                    <th>Đã bán</th>
+                                    <th>Chế độ</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="bestSellerAdminTable"></tbody>
+                        </table>
+                    </div>
+
+                </section>
+
+            </main>
+        </div>
+    </div>
+
+</body>
+</html>

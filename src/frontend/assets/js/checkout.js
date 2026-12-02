@@ -13,6 +13,8 @@ const placeOrderButton =
 let currentCart = null;
 let submitting = false;
 let selectedCartItemIds = [];
+let currentQuote = null;
+let quoteRequestVersion = 0;
 
 // Đọc danh sách ID dòng giỏ hàng đã chọn
 function readSelectedCartItemIds() {
@@ -126,6 +128,112 @@ function renderOrderSummary(cart) {
         .textContent = formatPrice(cart.total);
 }
 
+// ==============================================
+// HIỂN THỊ GIẢM GIÁ VÀ PHÍ VẬN CHUYỂN
+// ==============================================
+
+
+function renderPriceQuote(quote) {
+
+    // 1. Tiền sản phẩm trước khuyến mãi
+    document.getElementById("checkoutSubtotal")
+        .textContent = formatPrice(
+            quote.subtotal_amount
+        );
+
+    // 2. Giảm giá tự động theo sản phẩm
+    document.getElementById(
+        "checkoutAutomaticDiscount"
+    ).textContent =
+        "-" + formatPrice(
+            quote.automatic_discount_amount
+        );
+
+    // 3. Giảm thêm bằng mã khuyến mãi
+    document.getElementById(
+        "checkoutCouponDiscount"
+    ).textContent =
+        "-" + formatPrice(
+            quote.coupon_discount_amount
+        );
+
+    // 4. Phí vận chuyển
+    document.getElementById("checkoutShipping")
+        .textContent =
+            Number(quote.shipping_fee) === 0
+                ? "Miễn phí"
+                : formatPrice(quote.shipping_fee);
+
+    // 5. Tổng tiền khách thực sự thanh toán
+    document.getElementById("checkoutTotal")
+        .textContent = formatPrice(
+            quote.total_amount
+        );
+}
+
+// ==============================================
+// BACKEND TÍNH LẠI TỔNG TIỀN TỪ GIỎ HÀNG
+// ==============================================
+
+async function refreshPriceQuote() {
+    const version = ++quoteRequestVersion;
+
+    currentQuote = null;
+    placeOrderButton.disabled = true;
+
+    const promoCode = document
+        .getElementById("promoCode")
+        .value.trim().toUpperCase();
+
+    const message = document.getElementById(
+        "promoMessage"
+    );
+
+    message.textContent =
+        "Đang kiểm tra mã và tính phí vận chuyển...";
+
+    message.style.color = "#64748b";
+
+    try {
+        const quote = await apiRequest(
+            "/orders/quote",
+            {
+                method: "POST",
+                body: JSON.stringify({
+                    cart_item_ids: selectedCartItemIds,
+                    promo_code: promoCode
+                })
+            }
+        );
+
+        // Bỏ qua phản hồi cũ nếu khách nhập mã mới.
+        if (version !== quoteRequestVersion) return;
+
+        currentQuote = quote;
+        renderPriceQuote(quote);
+
+        message.textContent = quote.promotion_code
+            ? `Đã áp dụng mã ${quote.promotion_code}.`
+            : "Đã cập nhật phí vận chuyển.";
+
+        message.style.color = "#15803d";
+
+        showStatus("");
+        placeOrderButton.disabled = false;
+
+    } catch (error) {
+        if (version !== quoteRequestVersion) return;
+
+        message.textContent = error.message;
+        message.style.color = "#dc2626";
+
+        showStatus(
+            "Chưa thể tính tổng tiền. Kiểm tra mã giảm giá hoặc giỏ hàng.",
+            true
+        );
+    }
+}
+
 // Tải giỏ hàng và thông tin khách hàng
 async function loadCheckout() {
     try {
@@ -189,17 +297,62 @@ currentCart = {
 
         checkoutContent.hidden = false;
         showStatus("");
+        await refreshPriceQuote();
 
     } catch (error) {
         showStatus(error.message, true);
     }
 }
 
+// Khách nhấn Áp dụng mã.
+document.getElementById("applyPromo")
+    .addEventListener("click", refreshPriceQuote);
+
+// HỦY MÃ GIẢM GIÁ
+document.getElementById("cancelPromo")
+    .addEventListener("click", async () => {
+
+        const input = document.getElementById("promoCode");
+        const button = document.getElementById("cancelPromo");
+
+        button.disabled = true;
+
+        // Xóa mã đã nhập
+        input.value = "";
+
+        try {
+            // Tính lại tổng tiền KHÔNG có mã giảm giá.
+            // Khuyến mãi tự động của sản phẩm vẫn áp dụng.
+            await refreshPriceQuote();
+
+        } finally {
+            button.disabled = false;
+        }
+    });
+
+// Khi đang sửa mã thì chưa cho đặt hàng,
+// tránh nhầm mã mới chưa được áp dụng.
+document.getElementById("promoCode")
+    .addEventListener("input", () => {
+
+        quoteRequestVersion++;
+        currentQuote = null;
+
+        placeOrderButton.disabled = true;
+
+        document.getElementById("promoMessage")
+            .textContent =
+            "Nhấn Áp dụng để cập nhật tổng tiền.";
+    });
 // Gửi đơn hàng đến backend
 checkoutForm.addEventListener("submit", async (event) => {
     event.preventDefault();
 
-    if (submitting || !currentCart) return;
+            if (
+            submitting ||
+            !currentCart ||
+            !currentQuote
+        ) return;
 
     const receiver_name = document
         .getElementById("receiver_name").value.trim();
@@ -237,14 +390,20 @@ try {
     // 1. Tạo đơn hàng từ các sản phẩm đã chọn
     const order = await apiRequest("/orders", {
         method: "POST",
+
         body: JSON.stringify({
             receiver_name,
             receiver_phone,
             shipping_address,
             payment_method,
 
-            // ID các dòng giỏ hàng muốn thanh toán
-            cart_item_ids: selectedCartItemIds
+            cart_item_ids: selectedCartItemIds,
+
+            // Chỉ gửi mã đã được Backend xác nhận.
+            promo_code: currentQuote.promotion_code,
+
+            // Backend kiểm tra lại giá trước khi tạo đơn.
+            expected_total: currentQuote.total_amount
         })
     });
 
@@ -348,7 +507,7 @@ try {
         );
     } finally {
         submitting = false;
-        placeOrderButton.disabled = false;
+        placeOrderButton.disabled = !currentQuote;
         placeOrderButton.textContent = "Xác nhận đặt hàng";
     }
 });

@@ -1,15 +1,18 @@
 
+const pricingModel = require("../models/pricingModel");
 const pool = require("../config/database");
 const orderModel = require("../models/orderModel");
 
-// Tạo thông báo lỗi
+// ==================================================
+// HÀM HỖ TRỢ
+// ==================================================
+
 function createError(message, statusCode = 400) {
     const error = new Error(message);
     error.statusCode = statusCode;
     return error;
 }
 
-// Kiểm tra ID
 function validateId(value) {
     const id = Number(value);
 
@@ -20,7 +23,7 @@ function validateId(value) {
     return id;
 }
 
-// Chuyển giá DECIMAL sang đơn vị nhỏ nhất để tính chính xác
+// Chuyển giá DECIMAL sang đơn vị nhỏ nhất
 function toCents(value) {
     const str = String(value);
 
@@ -34,30 +37,47 @@ function toCents(value) {
         BigInt(decimal.padEnd(2, "0"));
 }
 
-// Chuyển đơn vị nhỏ nhất thành chuỗi DECIMAL
 function fromCents(value) {
-    return `${value / 100n}.${String(value % 100n).padStart(2, "0")}`;
+    return (
+        `${value / 100n}.` +
+        String(value % 100n).padStart(2, "0")
+    );
 }
 
-// 1. Tạo đơn hàng từ giỏ
+// ==================================================
+// 1. TẠO ĐƠN HÀNG TỪ GIỎ
+// ==================================================
+
 async function createOrder(userId, data) {
     const validUserId = validateId(userId);
 
-    if (!data || typeof data !== "object" || Array.isArray(data)) {
-        throw createError("Thông tin đặt hàng không hợp lệ");
+    if (
+        !data ||
+        typeof data !== "object" ||
+        Array.isArray(data)
+    ) {
+        throw createError(
+            "Thông tin đặt hàng không hợp lệ"
+        );
     }
 
-        const {
+    const {
         receiver_name,
         receiver_phone,
         shipping_address,
         payment_method = "cod"
     } = data;
 
-    if (!["cod", "bank_transfer"].includes(payment_method)) {
-        throw createError("Phương thức thanh toán không hợp lệ");
+    if (
+        !["cod", "bank_transfer"]
+            .includes(payment_method)
+    ) {
+        throw createError(
+            "Phương thức thanh toán không hợp lệ"
+        );
     }
-    // Kiểm tra ID các dòng giỏ hàng khách đã chọn
+
+    // Danh sách dòng giỏ hàng được chọn
     const cartItemIds = data.cart_item_ids;
 
     if (
@@ -72,25 +92,32 @@ async function createOrder(userId, data) {
         new Set(cartItemIds).size !== cartItemIds.length
     ) {
         throw createError(
-            "Danh sách sản phẩm thanh toán không hợp lệ",
-            400
+            "Danh sách sản phẩm thanh toán không hợp lệ"
         );
     }
 
     const selectedIdSet = new Set(cartItemIds);
+
+    // Kiểm tra thông tin người nhận
     if (
         typeof receiver_name !== "string" ||
         !receiver_name.trim() ||
         receiver_name.trim().length > 120
     ) {
-        throw createError("Tên người nhận không hợp lệ");
+        throw createError(
+            "Tên người nhận không hợp lệ"
+        );
     }
 
     if (
         typeof receiver_phone !== "string" ||
-        !/^[0-9+().\s-]{9,20}$/.test(receiver_phone.trim())
+        !/^[0-9+().\s-]{9,20}$/.test(
+            receiver_phone.trim()
+        )
     ) {
-        throw createError("Số điện thoại không hợp lệ");
+        throw createError(
+            "Số điện thoại không hợp lệ"
+        );
     }
 
     if (
@@ -98,59 +125,81 @@ async function createOrder(userId, data) {
         shipping_address.trim().length < 5 ||
         shipping_address.trim().length > 1000
     ) {
-        throw createError("Địa chỉ giao hàng không hợp lệ");
+        throw createError(
+            "Địa chỉ giao hàng không hợp lệ"
+        );
     }
 
     const connection = await pool.getConnection();
-
     let orderId;
 
     try {
-        // Bắt đầu transaction
+        // ==========================================
+        // BẮT ĐẦU TRANSACTION
+        // ==========================================
+
         await connection.beginTransaction();
 
-        // Tìm và khóa giỏ hàng
+        // Khóa giỏ hàng của khách
         const cart = await orderModel.findCartForUpdate(
             connection,
             validUserId
         );
 
         if (!cart) {
-            throw createError("Giỏ hàng chưa có sản phẩm");
-        }
-
-        // Lấy danh sách sản phẩm trong giỏ
-        const cartItems = await orderModel.getCartItemsForUpdate(
-            connection,
-            cart.id
-        );
-        // Chỉ lấy các dòng đã chọn và thuộc giỏ của khách
-        const selectedCartItems = cartItems.filter(item =>
-            selectedIdSet.has(Number(item.id))
-        );
-
-        // Không cho đặt sản phẩm không nằm trong giỏ
-        if (selectedCartItems.length !== selectedIdSet.size) {
             throw createError(
-                "Có sản phẩm đã chọn không tồn tại trong giỏ",
-                400
+                "Giỏ hàng chưa có sản phẩm"
             );
         }
+
+        // Lấy tất cả dòng giỏ hàng
+        const cartItems =
+            await orderModel.getCartItemsForUpdate(
+                connection,
+                cart.id
+            );
+
         if (cartItems.length === 0) {
-            throw createError("Giỏ hàng đang trống");
+            throw createError(
+                "Giỏ hàng đang trống"
+            );
         }
+
+        // Chỉ lấy các sản phẩm khách đã chọn
+        const selectedCartItems = cartItems.filter(
+            item => selectedIdSet.has(
+                Number(item.id)
+            )
+        );
+
+        if (
+            selectedCartItems.length !==
+            selectedIdSet.size
+        ) {
+            throw createError(
+                "Có sản phẩm đã chọn không tồn tại " +
+                "trong giỏ hàng"
+            );
+        }
+
+        // ==========================================
+        // KIỂM TRA LAPTOP, GIÁ VÀ TỒN KHO
+        // ==========================================
 
         const orderItems = [];
         let totalCents = 0n;
 
-        // Kiểm tra từng sản phẩm
         for (const item of selectedCartItems) {
-            const product = await orderModel.getProductForUpdate(
-                connection,
-                item.product_id
-            );
+            const product =
+                await orderModel.getProductForUpdate(
+                    connection,
+                    item.product_id
+                );
 
-            if (!product || Number(product.is_active) !== 1) {
+            if (
+                !product ||
+                Number(product.is_active) !== 1
+            ) {
                 throw createError(
                     "Có sản phẩm không còn được bán"
                 );
@@ -164,85 +213,203 @@ async function createOrder(userId, data) {
                 quantity > Number(product.stock)
             ) {
                 throw createError(
-                    `Sản phẩm ${product.name} không đủ tồn kho`
+                    `Sản phẩm ${product.name} ` +
+                    "không đủ tồn kho"
                 );
             }
 
-            const unitCents = toCents(product.price);
+            // Giá gốc lấy từ MariaDB
+            const unitCents = toCents(
+                product.price
+            );
 
             if (unitCents <= 0n) {
                 throw createError(
-                    `Giá sản phẩm ${product.name} không hợp lệ`
+                    `Giá sản phẩm ${product.name} ` +
+                    "không hợp lệ"
                 );
             }
 
-            const subtotalCents = unitCents * BigInt(quantity);
+            const subtotalCents =
+                unitCents * BigInt(quantity);
 
             totalCents += subtotalCents;
 
             if (totalCents > 999999999999999n) {
-                throw createError("Tổng tiền vượt giới hạn cho phép");
+                throw createError(
+                    "Tổng tiền vượt giới hạn cho phép"
+                );
             }
 
+            // Lưu thông tin từng laptop
             orderItems.push({
                 productId: product.id,
                 productName: product.name,
                 quantity,
+
                 unitPrice: fromCents(unitCents),
-                subtotal: fromCents(subtotalCents)
+
+                subtotal: fromCents(subtotalCents),
+
+                // Tỷ lệ giảm giá tự động của Admin
+                discountPercent:
+                    product.auto_discount_percent ?? "0.00"
             });
         }
 
-        // Tạo đơn hàng
-        orderId = await orderModel.createOrder(connection, {
-            userId: validUserId,
-            receiverName: receiver_name.trim(),
-            receiverPhone: receiver_phone.trim(),
-            shippingAddress: shipping_address.trim(),
-            totalAmount: fromCents(totalCents),
-            paymentMethod: payment_method
-        });
+        // ==========================================
+        // TÍNH GIẢM GIÁ, MÃ KHUYẾN MÃI VÀ PHÍ SHIP
+        // ==========================================
 
-        // Lưu chi tiết đơn và trừ tồn kho
-        for (const item of orderItems) {
-            await orderModel.createOrderItem(connection, {
-                orderId,
-                ...item
-            });
+        const pricing = await pricingModel.calculate(
+            connection,
+            totalCents,
+            data.promo_code,
+            true,
+            orderItems
+        );
 
-            const decreased = await orderModel.decreaseStock(
-                connection,
-                item.productId,
-                item.quantity
+        // Nếu tổng tiền khác với số khách đã thấy,
+        // yêu cầu khách cập nhật lại checkout
+        if (
+            data.expected_total != null &&
+            pricingModel.cents(data.expected_total) !==
+                pricing.totalCents
+        ) {
+            throw createError(
+                "Tổng tiền vừa thay đổi. " +
+                "Vui lòng cập nhật lại đơn trước khi đặt.",
+                409
             );
+        }
+
+        // ==========================================
+        // TẠO ĐƠN HÀNG
+        // ==========================================
+
+        orderId = await orderModel.createOrder(
+            connection,
+            {
+                userId: validUserId,
+
+                receiverName: receiver_name.trim(),
+
+                receiverPhone: receiver_phone.trim(),
+
+                shippingAddress:
+                    shipping_address.trim(),
+
+                paymentMethod: payment_method,
+
+                // Tổng tiền khách thanh toán
+                totalAmount:
+                    pricingModel.sqlMoney(
+                        pricing.totalCents
+                    ),
+
+                // Tiền hàng trước khuyến mãi
+                subtotalAmount:
+                    pricingModel.sqlMoney(
+                        pricing.subtotalCents
+                    ),
+
+                // Tổng tiền được giảm
+                discountAmount:
+                    pricingModel.sqlMoney(
+                        pricing.discountCents
+                    ),
+
+                // Giảm tự động theo sản phẩm
+                automaticDiscountAmount:
+                    pricingModel.sqlMoney(
+                        pricing.automaticDiscountCents
+                    ),
+
+                // Giảm từ mã khách nhập
+                couponDiscountAmount:
+                    pricingModel.sqlMoney(
+                        pricing.couponDiscountCents
+                    ),
+
+                // Phí giao hàng
+                shippingFee:
+                    pricingModel.sqlMoney(
+                        pricing.shippingCents
+                    ),
+
+                // Thông tin mã khuyến mãi
+                promotionId: pricing.promotionId,
+                promotionCode: pricing.promotionCode
+            }
+        );
+
+        // Ghi nhận lượt sử dụng mã trong transaction
+        await pricingModel.consume(
+            connection,
+            pricing.promotionId
+        );
+
+        // ==========================================
+        // LƯU CHI TIẾT ĐƠN VÀ TRỪ TỒN KHO
+        // ==========================================
+
+        for (const item of orderItems) {
+            await orderModel.createOrderItem(
+                connection,
+                {
+                    orderId,
+                    ...item
+                }
+            );
+
+            const decreased =
+                await orderModel.decreaseStock(
+                    connection,
+                    item.productId,
+                    item.quantity
+                );
 
             if (!decreased) {
                 throw createError(
-                    `Không thể trừ tồn kho sản phẩm ${item.productName}`
+                    "Không thể trừ tồn kho sản phẩm " +
+                    item.productName,
+                    409
                 );
             }
         }
 
-        // Chỉ xóa các dòng giỏ hàng đã thanh toán
+        // ==========================================
+        // XÓA CÁC DÒNG GIỎ HÀNG ĐÃ THANH TOÁN
+        // ==========================================
+
         await orderModel.removeSelectedCartItems(
             connection,
             cart.id,
             selectedCartItems.map(item => item.id)
         );
 
-        // Hoàn tất transaction
+        // Tạo đơn, trừ kho và ghi mã thành công
         await connection.commit();
 
     } catch (error) {
         await connection.rollback();
         throw error;
+
     } finally {
         connection.release();
     }
 
-    // Trả về đơn hàng đã tạo
-    const order = await orderModel.getOrderById(orderId);
-    const items = await orderModel.getOrderItems(orderId);
+    // ==========================================
+    // TRẢ VỀ ĐƠN HÀNG VỪA TẠO
+    // ==========================================
+
+    const order = await orderModel.getOrderById(
+        orderId
+    );
+
+    const items = await orderModel.getOrderItems(
+        orderId
+    );
 
     return {
         ...order,
@@ -250,30 +417,48 @@ async function createOrder(userId, data) {
     };
 }
 
-// 2. Khách hàng xem lịch sử đơn hàng
+// ==================================================
+// 2. KHÁCH HÀNG XEM LỊCH SỬ ĐƠN
+// ==================================================
+
 async function getMyOrders(userId) {
-    return orderModel.getOrdersByUserId(validateId(userId));
+    return orderModel.getOrdersByUserId(
+        validateId(userId)
+    );
 }
 
-// 3. Xem chi tiết đơn hàng
+// ==================================================
+// 3. XEM CHI TIẾT ĐƠN HÀNG
+// ==================================================
+
 async function getOrderDetail(orderId, user) {
     const validId = validateId(orderId);
 
-    const order = await orderModel.getOrderById(validId);
+    const order = await orderModel.getOrderById(
+        validId
+    );
 
     if (!order) {
-        throw createError("Không tìm thấy đơn hàng", 404);
+        throw createError(
+            "Không tìm thấy đơn hàng",
+            404
+        );
     }
 
-    // Chỉ chủ đơn hàng hoặc Admin được xem
+    // Chủ đơn hàng hoặc Admin mới được xem
     if (
-        order.user_id !== user.id &&
+        Number(order.user_id) !== Number(user.id) &&
         user.role !== "admin"
     ) {
-        throw createError("Không tìm thấy đơn hàng", 404);
+        throw createError(
+            "Không tìm thấy đơn hàng",
+            404
+        );
     }
 
-    const items = await orderModel.getOrderItems(validId);
+    const items = await orderModel.getOrderItems(
+        validId
+    );
 
     return {
         ...order,
@@ -281,21 +466,27 @@ async function getOrderDetail(orderId, user) {
     };
 }
 
-// 4. Admin xem tất cả đơn hàng
+// ==================================================
+// 4. ADMIN XEM TẤT CẢ ĐƠN HÀNG
+// ==================================================
+
 async function getAllOrders() {
     return orderModel.getAllOrders();
 }
 
+// ==================================================
+// 5. CẬP NHẬT TRẠNG THÁI ĐƠN HÀNG
+// ==================================================
 
-    async function updateOrderStatus(
-        orderId,
-        data,
-        customerId = null
-    ) {
+async function updateOrderStatus(
+    orderId,
+    data,
+    customerId = null
+) {
     const validOrderId = validateId(orderId);
     const newStatus = data?.status;
 
-    // Các trạng thái được phép chuyển tiếp
+    // Quy trình chuyển trạng thái
     const allowedTransitions = {
         pending: ["confirmed", "cancelled"],
         confirmed: ["shipping", "cancelled"],
@@ -311,7 +502,9 @@ async function getAllOrders() {
             newStatus
         )
     ) {
-        throw createError("Trạng thái đơn hàng không hợp lệ");
+        throw createError(
+            "Trạng thái đơn hàng không hợp lệ"
+        );
     }
 
     const connection = await pool.getConnection();
@@ -319,35 +512,48 @@ async function getAllOrders() {
     try {
         await connection.beginTransaction();
 
-        // Khóa đơn hàng trước khi cập nhật
-        const order = await orderModel.getOrderForUpdate(
-            connection,
-            validOrderId
-        );
+        // Khóa đơn hàng
+        const order =
+            await orderModel.getOrderForUpdate(
+                connection,
+                validOrderId
+            );
 
         if (!order) {
-            throw createError("Không tìm thấy đơn hàng", 404);
+            throw createError(
+                "Không tìm thấy đơn hàng",
+                404
+            );
         }
-        // Kiểm tra quyền hủy đơn của khách hàng
-        if (customerId !== null) {
 
-            // Chỉ được hủy đơn hàng của chính mình
-            if (Number(order.user_id) !== Number(customerId)) {
-                throw createError("Không tìm thấy đơn hàng", 404);
+        // ==========================================
+        // QUYỀN HỦY ĐƠN CỦA KHÁCH HÀNG
+        // ==========================================
+
+        if (customerId !== null) {
+            if (
+                Number(order.user_id) !==
+                Number(customerId)
+            ) {
+                throw createError(
+                    "Không tìm thấy đơn hàng",
+                    404
+                );
             }
 
-            // Khách hàng chỉ được thực hiện thao tác hủy
             if (newStatus !== "cancelled") {
                 throw createError(
-                    "Bạn không có quyền cập nhật trạng thái này",
+                    "Bạn không có quyền cập nhật " +
+                    "trạng thái này",
                     403
                 );
             }
 
-            // Chỉ hủy khi Admin chưa xác nhận
+            // Khách chỉ hủy đơn đang chờ xác nhận
             if (order.status !== "pending") {
                 throw createError(
-                    "Chỉ được hủy đơn hàng đang chờ xác nhận",
+                    "Chỉ được hủy đơn hàng " +
+                    "đang chờ xác nhận",
                     409
                 );
             }
@@ -355,12 +561,13 @@ async function getAllOrders() {
             // Không tự hủy đơn đã thanh toán
             if (order.payment_status !== "unpaid") {
                 throw createError(
-                    "Vui lòng liên hệ cửa hàng để xử lý hoàn tiền",
+                    "Vui lòng liên hệ cửa hàng " +
+                    "để xử lý hoàn tiền",
                     409
                 );
             }
 
-            // Đối với VietQR, khách phải xác nhận chưa chuyển tiền
+            // VietQR yêu cầu xác nhận chưa chuyển tiền
             if (
                 order.payment_method === "bank_transfer" &&
                 data.not_transferred !== true
@@ -371,44 +578,58 @@ async function getAllOrders() {
                 );
             }
         }
-        // Không cho phép chuyển trạng thái sai quy trình
+
+        // ==========================================
+        // KIỂM TRA CHUYỂN TRẠNG THÁI
+        // ==========================================
+
         if (
-            !allowedTransitions[order.status].includes(newStatus)
+            !allowedTransitions[order.status] ||
+            !allowedTransitions[order.status]
+                .includes(newStatus)
         ) {
             throw createError(
-                `Không thể chuyển từ ${order.status} sang ${newStatus}`,
+                `Không thể chuyển từ ${order.status} ` +
+                `sang ${newStatus}`,
                 409
             );
         }
-        // Không xác nhận hoặc giao đơn VietQR chưa nhận tiền
+
+        // VietQR phải được xác nhận tiền trước khi giao
         if (
             order.payment_method === "bank_transfer" &&
             order.payment_status !== "paid" &&
             newStatus !== "cancelled"
         ) {
             throw createError(
-                "Đơn chuyển khoản chưa được xác nhận thanh toán",
+                "Đơn chuyển khoản chưa được " +
+                "xác nhận thanh toán",
                 409
             );
         }
 
-        // Không hủy đơn đã thanh toán nếu chưa có quy trình hoàn tiền
+        // Chưa hỗ trợ hoàn tiền tự động
         if (
             newStatus === "cancelled" &&
             order.payment_status === "paid"
         ) {
             throw createError(
-                "Đơn đã thanh toán cần xử lý hoàn tiền trước khi hủy",
+                "Đơn đã thanh toán cần xử lý " +
+                "hoàn tiền trước khi hủy",
                 409
             );
         }
 
-        // Nếu hủy đơn: hoàn trả tồn kho
+        // ==========================================
+        // HỦY ĐƠN: HOÀN KHO VÀ LƯỢT MÃ GIẢM GIÁ
+        // ==========================================
+
         if (newStatus === "cancelled") {
-            const items = await orderModel.getOrderItemsForUpdate(
-                connection,
-                validOrderId
-            );
+            const items =
+                await orderModel.getOrderItemsForUpdate(
+                    connection,
+                    validOrderId
+                );
 
             for (const item of items) {
                 await orderModel.restoreStock(
@@ -417,10 +638,18 @@ async function getAllOrders() {
                     item.quantity
                 );
             }
+
+            // Trả lại lượt dùng mã trong transaction
+            await pricingModel.release(
+                connection,
+                order.promotion_id
+            );
         }
 
+        // ==========================================
+        // ĐÁNH DẤU THANH TOÁN CHO ĐƠN COD
+        // ==========================================
 
-        // Chỉ tự đánh dấu đã thanh toán khi giao thành công đơn COD
         const paymentStatus =
             newStatus === "delivered" &&
             order.payment_method === "cod"
@@ -435,16 +664,19 @@ async function getAllOrders() {
         );
 
         await connection.commit();
+
     } catch (error) {
         await connection.rollback();
         throw error;
+
     } finally {
         connection.release();
     }
 
-    const updatedOrder = await orderModel.getOrderById(
-        validOrderId
-    );
+    const updatedOrder =
+        await orderModel.getOrderById(
+            validOrderId
+        );
 
     const items = await orderModel.getOrderItems(
         validOrderId
@@ -456,14 +688,20 @@ async function getAllOrders() {
     };
 }
 
+// ==================================================
+// 6. ADMIN XÁC NHẬN THANH TOÁN VIETQR
+// ==================================================
 
-// Admin xác nhận đã nhận tiền chuyển khoản
-async function confirmBankTransferPayment(orderId, data) {
+async function confirmBankTransferPayment(
+    orderId,
+    data
+) {
     const validOrderId = validateId(orderId);
 
     if (data?.verified !== true) {
         throw createError(
-            "Admin phải xác nhận đã kiểm tra giao dịch ngân hàng"
+            "Admin phải xác nhận đã kiểm tra " +
+            "giao dịch ngân hàng"
         );
     }
 
@@ -472,25 +710,31 @@ async function confirmBankTransferPayment(orderId, data) {
     try {
         await connection.beginTransaction();
 
-        // Khóa đơn để tránh xác nhận trùng đồng thời
-        const order = await orderModel.getOrderForUpdate(
-            connection,
-            validOrderId
-        );
+        // Khóa đơn hàng khi xác nhận
+        const order =
+            await orderModel.getOrderForUpdate(
+                connection,
+                validOrderId
+            );
 
         if (!order) {
-            throw createError("Không tìm thấy đơn hàng", 404);
+            throw createError(
+                "Không tìm thấy đơn hàng",
+                404
+            );
         }
 
         if (order.payment_method !== "bank_transfer") {
             throw createError(
-                "Đơn hàng không thanh toán bằng chuyển khoản"
+                "Đơn hàng không thanh toán " +
+                "bằng chuyển khoản"
             );
         }
 
         if (order.status === "cancelled") {
             throw createError(
-                "Không thể xác nhận thanh toán cho đơn đã hủy",
+                "Không thể xác nhận thanh toán " +
+                "cho đơn đã hủy",
                 409
             );
         }
@@ -502,10 +746,11 @@ async function confirmBankTransferPayment(orderId, data) {
             );
         }
 
-        const updated = await orderModel.markBankTransferPaid(
-            connection,
-            validOrderId
-        );
+        const updated =
+            await orderModel.markBankTransferPaid(
+                connection,
+                validOrderId
+            );
 
         if (!updated) {
             throw createError(
@@ -515,15 +760,23 @@ async function confirmBankTransferPayment(orderId, data) {
         }
 
         await connection.commit();
+
     } catch (error) {
         await connection.rollback();
         throw error;
+
     } finally {
         connection.release();
     }
 
-    return orderModel.getOrderById(validOrderId);
+    return orderModel.getOrderById(
+        validOrderId
+    );
 }
+
+// ==================================================
+// 7. EXPORT CÁC HÀM SERVICE
+// ==================================================
 
 module.exports = {
     createOrder,

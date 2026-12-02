@@ -1,0 +1,157 @@
+
+/* ==========================================
+   LAPTOP STORE - QUẢN LÝ TỒN KHO
+   VÀ QUẢN LÝ NGƯỜI DÙNG
+   ========================================== */
+
+[hidden] {
+    display: none !important;
+}
+
+/* THỐNG KÊ */
+
+.stock-admin .stat-four {
+    grid-template-columns:
+        repeat(4, minmax(0, 1fr));
+}
+
+.user-admin .stat-three {
+    grid-template-columns:
+        repeat(3, minmax(0, 1fr));
+}
+
+/* FORM NHẬP HÀNG */
+
+.stock-form {
+    display: grid;
+    grid-template-columns:
+        repeat(3, minmax(0, 1fr));
+
+    gap: 14px;
+    align-items: end;
+    margin-top: 18px;
+}
+
+.stock-form label {
+    display: grid;
+    gap: 7px;
+
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.stock-form input,
+.stock-form select,
+.stock-admin .admin-toolbar select,
+.user-admin .admin-toolbar select,
+#inventoryHistoryFilter {
+    width: 100%;
+    padding: 11px 12px;
+
+    font: inherit;
+
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+
+    background: #ffffff;
+    color: #17233b;
+}
+
+.stock-form .wide-field {
+    grid-column: 1 / -1;
+}
+
+.stock-form button {
+    justify-self: start;
+}
+
+/* BỘ LỌC */
+
+.stock-admin .admin-toolbar input,
+.user-admin .admin-toolbar input {
+    width: 250px;
+    max-width: 100%;
+}
+
+.stock-admin .admin-toolbar select,
+.user-admin .admin-toolbar select {
+    width: auto;
+    min-width: 150px;
+}
+
+#inventoryHistoryFilter {
+    width: auto;
+    min-width: 170px;
+}
+
+/* BẢNG DỮ LIỆU */
+
+.admin-table td {
+    overflow-wrap: anywhere;
+}
+
+.user-address {
+    display: block;
+
+    max-width: 260px;
+    white-space: nowrap;
+
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* TRẠNG THÁI TỒN KHO */
+
+.stock-negative {
+    color: #dc2626;
+    font-weight: 700;
+}
+
+.stock-positive {
+    color: #15803d;
+    font-weight: 700;
+}
+
+.stock-muted {
+    color: #64748b;
+}
+
+.stock-low {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+/* NÚT VÔ HIỆU HÓA */
+
+.admin-table button:disabled,
+.stock-form button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 1000px) {
+    .stock-admin .stat-four {
+        grid-template-columns:
+            repeat(2, 1fr);
+    }
+
+    .stock-form {
+        grid-template-columns:
+            repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 650px) {
+    .stock-admin .stat-four,
+    .user-admin .stat-three,
+    .stock-form {
+        grid-template-columns: 1fr;
+    }
+
+    .stock-admin .admin-toolbar select,
+    .user-admin .admin-toolbar select {
+        width: 100%;
+    }
+}

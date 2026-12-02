@@ -241,3 +241,110 @@
         flex-direction: column;
     }
 }
+
+/* =============================================
+   ĐÁNH GIÁ LAPTOP TỪ 1 ĐẾN 5 SAO
+   ============================================= */
+
+/* Form không được hiển thị nếu chưa đủ điều kiện */
+.social-detail-card form[hidden] {
+    display: none !important;
+}
+
+.product-rating-stars {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+
+    margin: 15px 0 20px;
+    padding: 0;
+
+    border: none;
+}
+
+.product-rating-stars legend {
+    width: 100%;
+    margin-bottom: 12px;
+
+    font-size: 14px;
+    font-weight: 700;
+}
+
+/* Từng lựa chọn sao */
+.rating-choice {
+    position: relative;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    gap: 5px;
+
+    cursor: pointer;
+}
+
+/* Ẩn giao diện radio nhưng giữ hỗ trợ bàn phím */
+.rating-choice input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+}
+
+/* Sao chưa chọn */
+.rating-choice span {
+    color: #cbd5e1;
+    font-size: 39px;
+    line-height: 1;
+
+    transition:
+        color 0.15s ease,
+        transform 0.15s ease;
+}
+
+/* Các sao đã chọn */
+.rating-choice.active span {
+    color: #f59e0b;
+}
+
+/* Hiệu ứng */
+.rating-choice:hover span {
+    transform: scale(1.12);
+}
+
+.rating-choice input:focus-visible + span {
+    outline: 2px solid #2563eb;
+    outline-offset: 4px;
+    border-radius: 4px;
+}
+
+.rating-choice small {
+    color: #64748b;
+    font-size: 12px;
+}
+
+/* Điểm trung bình */
+#productRatingSummary {
+    color: #d97706;
+    font-size: 19px;
+    font-weight: 700;
+}
+
+/* Thông báo điều kiện mua hàng */
+#productRatingNotice,
+#socialCommentRestriction {
+    font-size: 14px;
+    line-height: 1.6;
+    color: #64748b;
+}
+
+#productRatingMessage {
+    min-height: 20px;
+    margin-top: 12px;
+    font-size: 14px;
+}
+
+#saveProductRating:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}

@@ -1,0 +1,98 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Sản phẩm yêu thích - Laptop Store</title>
+
+    <!-- CSS -->
+    <link rel="stylesheet"
+          href="assets/css/style.css">
+
+    <link rel="stylesheet"
+          href="assets/css/favorites.css">
+
+    <!-- JavaScript -->
+    <script src="assets/js/layout.js" defer></script>
+    <script src="assets/js/favorites.js" defer></script>
+</head>
+
+<body>
+
+    <!-- Header dùng chung -->
+    <div id="site-header"></div>
+
+    <!-- NỘI DUNG CHÍNH -->
+    <main class="container favorites-page">
+
+        <!-- Quay lại -->
+        <a href="index.html#products"
+           class="back-link">
+            ← Tiếp tục mua sắm
+        </a>
+
+        <!-- Tiêu đề -->
+        <div class="favorites-heading">
+
+            <div>
+                <span class="eyebrow">
+                    LAPTOP STORE
+                </span>
+
+                <h1>❤️ Sản phẩm yêu thích của tôi</h1>
+
+                <p>
+                    Danh sách những laptop bạn đã
+                    thả tim và muốn xem lại sau.
+                </p>
+            </div>
+
+        </div>
+
+        <!-- Trạng thái tải dữ liệu -->
+        <p id="favoritesStatus"
+           class="favorites-status"
+           role="status"
+           aria-live="polite">
+            Đang tải danh sách yêu thích...
+        </p>
+
+        <!-- Danh sách laptop được yêu thích -->
+        <div id="favoritesList"
+             class="favorites-grid">
+        </div>
+
+        <!-- Trường hợp chưa có laptop yêu thích -->
+        <section id="favoritesEmpty"
+                 class="favorites-empty"
+                 hidden>
+
+            <div class="favorites-empty-icon">
+                ♡
+            </div>
+
+            <h2>Bạn chưa có sản phẩm yêu thích</h2>
+
+            <p>
+                Hãy khám phá những mẫu laptop phù hợp
+                và thả tim để lưu lại tại đây.
+            </p>
+
+            <a href="index.html#products"
+               class="btn-primary">
+                Khám phá laptop
+            </a>
+
+        </section>
+
+    </main>
+
+    <!-- Footer dùng chung -->
+    <div id="site-footer"></div>
+
+</body>
+</html>

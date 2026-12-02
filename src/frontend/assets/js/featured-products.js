@@ -48,7 +48,10 @@
         // Nhãn thứ hạng
         const badge = document.createElement("span");
         badge.className = "featured-rank";
-        badge.textContent = `TOP ${rank} ❤️`;
+        badge.textContent =
+            product.featured_mode === "pin"
+                ? "⭐ ADMIN ĐỀ XUẤT"
+                : "❤️ ĐƯỢC YÊU THÍCH";
 
         imageBox.appendChild(badge);
 

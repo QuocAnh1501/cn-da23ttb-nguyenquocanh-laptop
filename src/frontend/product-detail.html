@@ -8,8 +8,8 @@
 
     <title>Chi tiết laptop - Laptop Store</title>
 
-    <link rel="stylesheet" href="assets/css/product-social.css">
     <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/product-social.css">
     <script src="assets/js/product-detail.js" defer></script>
     <script src="assets/js/layout.js" defer></script>
     <script src="assets/js/product-social.js" defer></script>
@@ -85,6 +85,87 @@
             hidden
         >
 
+            <!-- ==========================================
+                ĐÁNH GIÁ SẢN PHẨM 1-5 SAO
+                ========================================== -->
+
+            <div class="social-detail-card">
+
+                <h2>⭐ Đánh giá sản phẩm</h2>
+
+                <!-- Điểm đánh giá trung bình -->
+                <p id="productRatingSummary" role="status">
+                    Đang tải đánh giá...
+                </p>
+
+                <!-- Thông báo quyền đánh giá -->
+                <p id="productRatingNotice">
+                    Đang kiểm tra lịch sử mua hàng...
+                </p>
+
+                <!-- Chỉ hiển thị khi đã mua thành công -->
+                <form id="productRatingForm" hidden>
+
+                    <fieldset class="product-rating-stars">
+
+                        <legend>Chọn số sao đánh giá</legend>
+
+                        <label class="rating-choice">
+                            <input type="radio"
+                                name="rating"
+                                value="1"
+                                required>
+                            <span aria-hidden="true">★</span>
+                            <small>1 sao</small>
+                        </label>
+
+                        <label class="rating-choice">
+                            <input type="radio"
+                                name="rating"
+                                value="2">
+                            <span aria-hidden="true">★</span>
+                            <small>2 sao</small>
+                        </label>
+
+                        <label class="rating-choice">
+                            <input type="radio"
+                                name="rating"
+                                value="3">
+                            <span aria-hidden="true">★</span>
+                            <small>3 sao</small>
+                        </label>
+
+                        <label class="rating-choice">
+                            <input type="radio"
+                                name="rating"
+                                value="4">
+                            <span aria-hidden="true">★</span>
+                            <small>4 sao</small>
+                        </label>
+
+                        <label class="rating-choice">
+                            <input type="radio"
+                                name="rating"
+                                value="5">
+                            <span aria-hidden="true">★</span>
+                            <small>5 sao</small>
+                        </label>
+
+                    </fieldset>
+
+                    <button type="submit"
+                            id="saveProductRating"
+                            class="btn-primary">
+                        Gửi đánh giá
+                    </button>
+                </form>
+
+                <p id="productRatingMessage"
+                role="status"
+                aria-live="polite"></p>
+
+            </div>
+
             <!-- YÊU THÍCH SẢN PHẨM -->
             <div class="social-detail-card">
 
@@ -118,8 +199,13 @@
                     về chiếc laptop này.
                 </p>
 
+                <p id="socialCommentRestriction"
+                    role="status">
+                    Đang kiểm tra điều kiện bình luận...
+                </p>
+
                 <!-- FORM BÌNH LUẬN -->
-                <form id="socialCommentForm">
+                <form id="socialCommentForm" hidden>
 
                     <label for="socialCommentInput">
                         Nội dung bình luận

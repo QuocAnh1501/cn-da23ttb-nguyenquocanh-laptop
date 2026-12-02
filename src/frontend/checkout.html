@@ -116,10 +116,76 @@
 
                 <div id="checkoutItems"></div>
 
+
+            <!-- ÁP DỤNG MÃ GIẢM GIÁ -->
+            <div class="checkout-promotion">
+
+                <label for="promoCode">
+                    Mã giảm giá
+                </label>
+
+                <div class="checkout-promo-row">
+
+                    <input
+                        id="promoCode"
+                        type="text"
+                        maxlength="40"
+                        placeholder="Ví dụ: SALE5"
+                        autocomplete="off"
+                    >
+
+                    <button
+                        id="applyPromo"
+                        type="button"
+                        class="btn-primary">
+                        Áp dụng
+                    </button>
+                    <button
+                        id="cancelPromo"
+                        type="button"
+                        class="checkout-cancel-promo">
+                        ✕ Hủy mã
+                    </button>
+
+                </div>
+
+                <p id="promoMessage"
+                role="status"
+                aria-live="polite"></p>
+
+            </div>
+
+            <!-- CHI TIẾT TỔNG TIỀN -->
+            <div class="checkout-price-breakdown">
+
+                <div class="checkout-price-row">
+                    <span>Tạm tính</span>
+                    <strong id="checkoutSubtotal">0đ</strong>
+                </div>
+
+                <!-- Giảm giá tự động theo sản phẩm -->
+                <div class="checkout-price-row">
+                    <span>🏷️ Giảm giá sản phẩm</span>
+                    <strong id="checkoutAutomaticDiscount">0đ</strong>
+                </div>
+
+                <!-- Giảm giá theo mã khách nhập -->
+                <div class="checkout-price-row">
+                    <span>🎟️ Mã giảm giá</span>
+                    <strong id="checkoutCouponDiscount">0đ</strong>
+                </div>
+
+                <div class="checkout-price-row">
+                    <span>Phí vận chuyển</span>
+                    <strong id="checkoutShipping">Đang tính...</strong>
+                </div>
+
                 <div class="checkout-total">
-                    <span>Tổng cộng</span>
+                    <span>Tổng thanh toán</span>
                     <strong id="checkoutTotal">0đ</strong>
                 </div>
+
+            </div>
 
                 <p class="checkout-hint">
                 </p>

@@ -288,9 +288,16 @@ async function softDelete(id) {
 // Chỉ tính đơn đã giao và đã thanh toán
 // ============================================================
 
+
+// ============================================
+// LAPTOP BÁN CHẠY
+// Giữ doanh số thực tế.
+// Admin chỉ được ẩn hoặc hiển thị.
+// ============================================
+
 async function getBestSellers(limit = 6) {
-    const [rows] = await pool.query(
-        `SELECT
+    const [rows] = await pool.query(`
+        SELECT
             p.id,
             p.name,
             p.brand,
@@ -298,30 +305,48 @@ async function getBestSellers(limit = 6) {
             p.stock,
             p.image_url,
             p.is_new,
+
             sales.sold_quantity
-         FROM (
+
+        FROM (
             SELECT
                 oi.product_id,
                 SUM(oi.quantity) AS sold_quantity
+
             FROM order_items oi
+
             INNER JOIN orders o
                 ON o.id = oi.order_id
+
             WHERE o.status = 'delivered'
               AND o.payment_status = 'paid'
+
             GROUP BY oi.product_id
-         ) AS sales
-         INNER JOIN products p
-             ON p.id = sales.product_id
-         WHERE p.is_active = 1
-         ORDER BY
-             sales.sold_quantity DESC,
-             p.id DESC
-         LIMIT ?`,
-        [limit]
-    );
+
+        ) AS sales
+
+        INNER JOIN products p
+            ON p.id = sales.product_id
+
+        LEFT JOIN product_showcase_rules r
+            ON r.product_id = p.id
+
+        WHERE p.is_active = 1
+          AND COALESCE(
+              r.bestseller_mode,
+              'auto'
+          ) <> 'hide'
+
+        ORDER BY
+            sales.sold_quantity DESC,
+            p.id DESC
+
+        LIMIT ?
+    `, [limit]);
 
     return rows;
 }
+
 
 module.exports = {
     getAll,

@@ -1,0 +1,351 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Quản lý tồn kho - Laptop Store Admin</title>
+
+    <link rel="stylesheet"
+          href="../assets/css/admin.css">
+
+    <link rel="stylesheet"
+          href="../assets/css/admin-management.css">
+
+    <link rel="stylesheet"
+          href="../assets/css/inventory-users.css">
+
+    <script src="../assets/js/admin/management-common.js"
+            defer></script>
+
+    <script src="../assets/js/admin/inventory.js"
+            defer></script>
+</head>
+
+<body>
+
+    <p id="adminStatus"
+       class="admin-status"
+       role="status">
+        Đang kiểm tra quyền Admin...
+    </p>
+
+    <div id="adminApp" class="admin-layout" hidden>
+
+        <!-- SIDEBAR -->
+        <aside class="admin-sidebar">
+
+            <a href="products.html" class="admin-logo">
+                💻 Laptop Store
+                <small>ADMIN PANEL</small>
+            </a>
+
+            <nav class="admin-menu">
+
+                <a href="products.html">
+                    📦 Quản lý sản phẩm
+                </a>
+
+                <a href="inventory.html"
+                   class="active"
+                   aria-current="page">
+                    🏬 Quản lý tồn kho
+                </a>
+
+                <a href="categories.html">
+                    📁 Quản lý danh mục
+                </a>
+
+                <a href="orders.html">
+                    🧾 Quản lý đơn hàng
+                </a>
+
+                <a href="users.html">
+                    👥 Quản lý người dùng
+                </a>
+                <a href="showcase.html">
+                    ⭐ Nổi bật & bán chạy
+                </a>
+                <a href="pricing.html">
+                    🎟️ Mã giảm giá & phí ship
+                </a>
+                <a href="revenue.html">
+                    📊 Thống kê doanh thu
+                </a>
+
+                <a href="home-content.html">
+                    🎨 Quản lý trang chủ
+                </a>
+
+                <a href="../index.html">
+                    🏠 Xem cửa hàng
+                </a>
+
+            </nav>
+
+            <div class="sidebar-bottom">
+                <span id="adminName"></span>
+
+                <button type="button" id="adminLogout">
+                    Đăng xuất
+                </button>
+            </div>
+        </aside>
+
+        <!-- NỘI DUNG -->
+        <div class="admin-main">
+
+            <header class="admin-topbar">
+                <div>
+                    <span>HỆ THỐNG QUẢN TRỊ</span>
+                    <h2>Quản lý tồn kho</h2>
+                </div>
+
+                <div class="admin-avatar">
+                    👤 Admin
+                </div>
+            </header>
+
+            <main class="admin-content stock-admin">
+
+                <div class="admin-page-title">
+                    <h1>🏬 Tồn kho laptop</h1>
+
+                    <p>
+                        Theo dõi số lượng laptop,
+                        nhập thêm hàng và kiểm kê kho.
+                    </p>
+                </div>
+
+                <!-- THỐNG KÊ TỒN KHO -->
+                <section class="admin-stats stat-four">
+
+                    <div class="stat-card">
+                        <span>Sản phẩm đang bán</span>
+                        <strong id="statActive">0</strong>
+                    </div>
+
+                    <div class="stat-card">
+                        <span>Tổng máy còn kho</span>
+                        <strong id="statUnits">0</strong>
+                    </div>
+
+                    <div class="stat-card">
+                        <span>Sắp hết hàng (1–5)</span>
+                        <strong id="statLow">0</strong>
+                    </div>
+
+                    <div class="stat-card">
+                        <span>Hết hàng</span>
+                        <strong id="statEmpty">0</strong>
+                    </div>
+
+                </section>
+
+                <!-- NHẬP HÀNG VÀ KIỂM KÊ -->
+                <section class="admin-panel management-section">
+
+                    <h2>Nhập thêm hàng / Kiểm kê</h2>
+
+                    <p class="management-note">
+                        Nhập thêm hàng sẽ cộng vào tồn kho.
+                        Kiểm kê sẽ đặt lại số lượng
+                        theo thực tế.
+                    </p>
+
+                    <form id="inventoryForm"
+                          class="stock-form">
+
+                        <label>
+                            Chọn laptop
+
+                            <select id="inventoryProduct"
+                                    required>
+                                <option value="">
+                                    Chọn laptop...
+                                </option>
+                            </select>
+                        </label>
+
+                        <label>
+                            Hình thức
+
+                            <select id="inventoryMode">
+
+                                <option value="restock">
+                                    Nhập thêm hàng (+)
+                                </option>
+
+                                <option value="set">
+                                    Kiểm kê / đặt lại tồn kho
+                                </option>
+
+                            </select>
+                        </label>
+
+                        <label>
+                            <span id="inventoryQuantityLabel">
+                                Số lượng nhập thêm
+                            </span>
+
+                            <input
+                                id="inventoryQuantity"
+                                type="number"
+                                min="1"
+                                max="1000000"
+                                step="1"
+                                required
+                                placeholder="Nhập số lượng"
+                            >
+                        </label>
+
+                        <label class="wide-field">
+                            Ghi chú
+
+                            <input
+                                id="inventoryNote"
+                                type="text"
+                                minlength="3"
+                                maxlength="255"
+                                required
+                                placeholder="Ví dụ: Nhập lô hàng mới"
+                            >
+                        </label>
+
+                        <button
+                            type="submit"
+                            id="inventorySubmit"
+                            class="admin-primary-btn">
+                            Lưu thay đổi kho
+                        </button>
+
+                    </form>
+
+                    <p id="inventoryMessage"
+                       class="management-message"
+                       role="status"
+                       aria-live="polite"></p>
+
+                </section>
+
+                <!-- DANH SÁCH TỒN KHO -->
+                <section class="admin-panel management-section">
+
+                    <div class="panel-heading">
+                        <h2>Danh sách tồn kho</h2>
+
+                        <div class="admin-toolbar">
+
+                            <input
+                                type="search"
+                                id="inventorySearch"
+                                placeholder="Tìm laptop, hãng..."
+                            >
+
+                            <select id="inventoryStatus">
+
+                                <option value="all">
+                                    Tất cả
+                                </option>
+
+                                <option value="ok">
+                                    Còn nhiều
+                                </option>
+
+                                <option value="low">
+                                    Sắp hết
+                                </option>
+
+                                <option value="empty">
+                                    Hết hàng
+                                </option>
+
+                                <option value="inactive">
+                                    Ngừng bán
+                                </option>
+
+                            </select>
+
+                            <button
+                                type="button"
+                                id="inventoryReload"
+                                class="admin-orders-btn">
+                                Làm mới
+                            </button>
+
+                        </div>
+                    </div>
+
+                    <div class="admin-table-wrap">
+
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Laptop</th>
+                                    <th>Hãng / danh mục</th>
+                                    <th>Số lượng</th>
+                                    <th>Trạng thái</th>
+                                    <th>Thao tác</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="inventoryTable"></tbody>
+                        </table>
+
+                    </div>
+
+                </section>
+
+                <!-- LỊCH SỬ -->
+                <section class="admin-panel">
+
+                    <div class="panel-heading">
+
+                        <h2>Lịch sử nhập hàng / kiểm kê</h2>
+
+                        <select id="inventoryHistoryFilter">
+                            <option value="">
+                                Tất cả sản phẩm
+                            </option>
+                        </select>
+
+                    </div>
+
+                    <p class="management-note">
+                        Hiển thị 100 thao tác nhập hàng
+                        và kiểm kê gần nhất.
+                        Đơn đặt hoặc hủy hàng vẫn sử dụng
+                        cơ chế trừ/hoàn kho hiện tại.
+                    </p>
+
+                    <div class="admin-table-wrap">
+
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>Thời gian</th>
+                                    <th>Laptop</th>
+                                    <th>Loại</th>
+                                    <th>Thay đổi</th>
+                                    <th>Trước → Sau</th>
+                                    <th>Admin</th>
+                                    <th>Ghi chú</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="inventoryHistoryTable"></tbody>
+                        </table>
+
+                    </div>
+
+                </section>
+
+            </main>
+        </div>
+    </div>
+
+</body>
+</html>

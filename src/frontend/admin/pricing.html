@@ -1,0 +1,425 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Khuyến mãi và phí ship - Laptop Store</title>
+
+    <link rel="stylesheet"
+          href="../assets/css/admin.css">
+
+    <link rel="stylesheet"
+          href="../assets/css/admin-management.css">
+
+    <style>
+        .pricing-panel {
+            margin-bottom: 24px;
+        }
+
+        .pricing-fields {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 14px;
+            margin-top: 18px;
+        }
+
+        .pricing-fields label {
+            display: grid;
+            gap: 6px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .pricing-fields input,
+        .pricing-fields select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font: inherit;
+            background: white;
+        }
+
+        .pricing-full {
+            grid-column: 1 / -1;
+        }
+
+        .pricing-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        @media (max-width: 900px) {
+            .pricing-fields {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 620px) {
+            .pricing-fields {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+
+    <script
+        src="../assets/js/admin/management-common.js"
+        defer></script>
+
+    <script
+        src="../assets/js/admin/pricing.js"
+        defer></script>
+    <script
+        src="../assets/js/admin/product-discounts.js"
+        defer></script>
+</head>
+
+<body>
+    <p id="adminStatus"
+       class="admin-status"
+       role="status">
+        Đang xác thực Admin...
+    </p>
+
+    <div id="adminApp" class="admin-layout" hidden>
+
+        <aside class="admin-sidebar">
+
+            <a href="products.html" class="admin-logo">
+                💻 Laptop Store
+                <small>ADMIN PANEL</small>
+            </a>
+
+            <nav class="admin-menu">
+
+                <a href="products.html">
+                    📦 Quản lý sản phẩm
+                </a>
+
+                <a href="inventory.html">
+                    🏬 Quản lý tồn kho
+                </a>
+
+                <a href="categories.html">
+                    📁 Quản lý danh mục
+                </a>
+
+                <a href="orders.html">
+                    🧾 Quản lý đơn hàng
+                </a>
+
+                <a href="users.html">
+                    👥 Quản lý người dùng
+                </a>
+
+                <a href="showcase.html">
+                    ⭐ Nổi bật & bán chạy
+                </a>
+
+                <a href="pricing.html"
+                   class="active"
+                   aria-current="page">
+                    🎟️ Mã giảm giá & phí ship
+                </a>
+
+                <a href="revenue.html">
+                    📊 Thống kê doanh thu
+                </a>
+
+                <a href="home-content.html">
+                    🎨 Quản lý trang chủ
+                </a>
+
+                <a href="../index.html">
+                    🏠 Xem cửa hàng
+                </a>
+            </nav>
+
+            <div class="sidebar-bottom">
+                <span id="adminName"></span>
+
+                <button type="button" id="adminLogout">
+                    Đăng xuất
+                </button>
+            </div>
+        </aside>
+
+        <div class="admin-main">
+
+            <header class="admin-topbar">
+                <div>
+                    <span>HỆ THỐNG QUẢN TRỊ</span>
+                    <h2>Khuyến mãi và vận chuyển</h2>
+                </div>
+
+                <div class="admin-avatar">👤 Admin</div>
+            </header>
+
+            <main class="admin-content">
+
+                <div class="admin-page-title">
+                    <h1>🎟️ Khuyến mãi & phí ship</h1>
+                    <p>
+                        Cấu hình vận chuyển và tạo mã giảm tiền
+                        cho đơn hàng.
+                    </p>
+                </div>
+
+                <!-- CẤU HÌNH PHÍ SHIP -->
+                <section class="admin-panel pricing-panel">
+
+                    <h2>🚚 Phí vận chuyển</h2>
+
+                    <form id="shippingForm"
+                          class="pricing-fields">
+
+                        <label>
+                            Phí ship cơ bản (VNĐ)
+                            <input id="baseFee"
+                                   type="number"
+                                   min="0"
+                                   max="1000000"
+                                   step="1000"
+                                   required>
+                        </label>
+
+                        <label>
+                            Miễn phí ship từ (VNĐ)
+                            <input id="freeFrom"
+                                   type="number"
+                                   min="0"
+                                   step="1000"
+                                   placeholder="Để trống để tắt">
+                        </label>
+
+                        <div class="pricing-full">
+                            <button type="submit"
+                                    class="admin-primary-btn">
+                                Lưu phí vận chuyển
+                            </button>
+                        </div>
+
+                    </form>
+
+                    <p class="management-note">
+                        Ngưỡng miễn phí ship tính trên giá trị
+                        hàng hóa sau khi giảm giá.
+                        Chỉ áp dụng cho đơn hàng mới.
+                    </p>
+                </section>
+
+                <!-- FORM MÃ KHUYẾN MÃI -->
+                <section class="admin-panel pricing-panel">
+
+                    <h2 id="promoFormTitle">
+                        Tạo mã giảm giá mới
+                    </h2>
+
+                    <form id="promoForm"
+                          class="pricing-fields">
+
+                        <label>
+                            Mã giảm giá
+                            <input id="promoCode"
+                                   maxlength="40"
+                                   placeholder="SALE5"
+                                   required>
+                        </label>
+
+                        <label>
+                            Loại khuyến mãi
+                            <select id="promoKind">
+                                <option value="percent">
+                                    Giảm theo phần trăm
+                                </option>
+                                <option value="fixed">
+                                    Giảm tiền cố định
+                                </option>
+                                <option value="free_shipping">
+                                    Miễn phí ship
+                                </option>
+                            </select>
+                        </label>
+
+                        <label>
+                            Giá trị (% hoặc đồng)
+                            <input id="promoValue"
+                                   type="number"
+                                   min="0"
+                                   step="0.01"
+                                   value="5"
+                                   required>
+                        </label>
+
+                        <label>
+                            Đơn hàng tối thiểu
+                            <input id="promoMin"
+                                   type="number"
+                                   min="0"
+                                   value="0"
+                                   required>
+                        </label>
+
+                        <label>
+                            Giảm tối đa cho mã %
+                            <input id="promoCap"
+                                   type="number"
+                                   min="0"
+                                   placeholder="Để trống nếu không giới hạn">
+                        </label>
+
+                        <label>
+                            Giới hạn tổng lượt sử dụng
+                            <input id="promoLimit"
+                                   type="number"
+                                   min="1"
+                                   placeholder="Để trống nếu không giới hạn">
+                        </label>
+
+                        <label>
+                            Ngày bắt đầu
+                            <input id="promoStart" type="date">
+                        </label>
+
+                        <label>
+                            Ngày kết thúc
+                            <input id="promoEnd" type="date">
+                        </label>
+
+                        <label>
+                            Trạng thái
+                            <select id="promoActive">
+                                <option value="1">Đang áp dụng</option>
+                                <option value="0">Tạm tắt</option>
+                            </select>
+                        </label>
+
+                        <div class="pricing-full pricing-actions">
+
+                            <button id="promoSave"
+                                    type="submit"
+                                    class="admin-primary-btn">
+                                Tạo mã
+                            </button>
+
+                            <button id="promoCancel"
+                                    type="button"
+                                    class="admin-secondary-btn"
+                                    hidden>
+                                Hủy sửa
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                    <p id="pricingMessage"
+                       class="management-message"
+                       role="status"
+                       aria-live="polite"></p>
+
+                </section>
+
+                <!-- DANH SÁCH MÃ -->
+                <section class="admin-panel">
+
+                    <div class="panel-heading">
+                        <h2>Các mã khuyến mãi</h2>
+
+                        <button id="pricingReload"
+                                type="button"
+                                class="admin-orders-btn">
+                            Làm mới
+                        </button>
+                    </div>
+
+                    <p id="pricingNote"
+                       class="management-note">
+                        Đang tải mã giảm giá...
+                    </p>
+
+                    <div class="admin-table-wrap">
+
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>Mã</th>
+                                    <th>Loại</th>
+                                    <th>Giá trị</th>
+                                    <th>Đơn tối thiểu</th>
+                                    <th>Đã dùng / Giới hạn</th>
+                                    <th>Thời hạn</th>
+                                    <th>Trạng thái</th>
+                                    <th>Thao tác</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="promoTable"></tbody>
+                        </table>
+                    </div>
+
+                </section>
+                
+            <!-- GIẢM GIÁ TỰ ĐỘNG THEO LAPTOP -->
+            <section class="admin-panel pricing-panel">
+
+                <h2>🏷️ Giảm giá tự động theo laptop</h2>
+
+                <p class="management-note">
+                    Admin chọn tỷ lệ giảm cho từng laptop.
+                    Khách hàng tự động được giảm khi thanh toán,
+                    không cần nhập mã.
+                    Nhập 0% để ngừng khuyến mãi sản phẩm.
+                </p>
+
+                <div class="panel-heading">
+                    <input
+                        id="autoDiscountSearch"
+                        type="search"
+                        placeholder="Tìm laptop hoặc hãng..."
+                    >
+
+                    <button
+                        id="autoDiscountReload"
+                        type="button"
+                        class="admin-orders-btn">
+                        Làm mới
+                    </button>
+                </div>
+
+                <p
+                    id="autoDiscountMessage"
+                    class="management-message"
+                    role="status"
+                    aria-live="polite">
+                </p>
+
+                <div class="admin-table-wrap">
+                    <table class="admin-table">
+
+                        <thead>
+                            <tr>
+                                <th>Laptop</th>
+                                <th>Giá gốc</th>
+                                <th>Giảm (%)</th>
+                                <th>Giá sau giảm</th>
+                                <th>Thao tác</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="autoDiscountTable"></tbody>
+
+                    </table>
+                </div>
+
+            </section>
+
+            </main>
+        </div>
+    </div>
+</body>
+</html>

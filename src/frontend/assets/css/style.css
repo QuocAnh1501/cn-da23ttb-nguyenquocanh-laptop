@@ -2030,3 +2030,79 @@ a {
 .product-card:hover .product-new-badge {
     background: #b91c1c;
 }
+
+/* Mã giảm giá và phí vận chuyển */
+
+.checkout-promotion {
+    margin: 20px 0;
+}
+
+.checkout-promotion label {
+    display: block;
+    margin-bottom: 9px;
+    font-weight: 700;
+}
+
+.checkout-promo-row {
+    display: flex;
+    gap: 8px;
+}
+
+.checkout-promo-row input {
+    min-width: 0;
+    flex: 1;
+    padding: 11px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+}
+
+.checkout-promo-row button {
+    flex-shrink: 0;
+    cursor: pointer;
+}
+
+#promoMessage {
+    margin: 9px 0;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.checkout-price-breakdown {
+    border-top: 1px solid #e2e8f0;
+    padding-top: 15px;
+}
+
+.checkout-price-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 8px 0;
+    font-size: 14px;
+}
+
+#checkoutDiscount {
+    color: #15803d;
+}
+
+#checkoutShipping {
+    color: #2563eb;
+}
+
+@media (max-width: 500px) {
+    .checkout-promo-row {
+        flex-wrap: wrap;
+    }
+}
+.checkout-cancel-promo {
+    padding: 10px 14px;
+    border: 1px solid #fecaca;
+    border-radius: 8px;
+    background: #fff1f2;
+    color: #b91c1c;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.checkout-cancel-promo:hover {
+    background: #ffe4e6;
+}

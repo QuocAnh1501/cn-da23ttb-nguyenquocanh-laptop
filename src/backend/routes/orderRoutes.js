@@ -1,3 +1,5 @@
+const pricingController =
+    require("../controllers/pricingController");
 
 const express = require("express");
 const router = express.Router();
@@ -11,6 +13,11 @@ const {
 
 // Tất cả API đơn hàng yêu cầu đăng nhập
 router.use(authenticate);
+// Tính tiền trước khi khách xác nhận đặt hàng.
+router.post(
+    "/quote",
+    pricingController.quote
+);
 
 // Khách hàng đặt hàng
 router.post("/", orderController.createOrder);

@@ -139,6 +139,13 @@ async function deleteComment(commentId, userId, isAdmin) {
 // LẤY TOP 6 LAPTOP ĐƯỢC YÊU THÍCH NHIỀU NHẤT
 // ================================================
 
+// ============================================
+// LAPTOP NỔI BẬT
+// - pin: Admin ghim ưu tiên
+// - auto: Có lượt tim, xếp theo lượt tim
+// - hide: Không hiển thị
+// ============================================
+
 async function getFeaturedProducts() {
     const [rows] = await pool.query(`
         SELECT
@@ -149,29 +156,134 @@ async function getFeaturedProducts() {
             p.stock,
             p.image_url,
             p.is_new,
-            favorites.likes_count
 
-        FROM (
+            COALESCE(f.likes_count, 0)
+                AS likes_count,
+
+            COALESCE(r.featured_mode, 'auto')
+                AS featured_mode
+
+        FROM products p
+
+        LEFT JOIN (
             SELECT
                 product_id,
                 COUNT(*) AS likes_count
             FROM product_favorites
             GROUP BY product_id
-        ) AS favorites
+        ) f ON f.product_id = p.id
 
-        INNER JOIN products p
-            ON p.id = favorites.product_id
+        LEFT JOIN product_showcase_rules r
+            ON r.product_id = p.id
 
         WHERE p.is_active = 1
 
+          AND (
+              r.featured_mode = 'pin'
+
+              OR (
+                  COALESCE(r.featured_mode, 'auto') = 'auto'
+                  AND COALESCE(f.likes_count, 0) > 0
+              )
+          )
+
         ORDER BY
-            favorites.likes_count DESC,
+            CASE
+                WHEN r.featured_mode = 'pin'
+                    THEN 0
+                ELSE 1
+            END ASC,
+
+            COALESCE(f.likes_count, 0) DESC,
             p.id DESC
 
         LIMIT 6
     `);
 
     return rows;
+}
+
+// ==================================================
+// 1. KIỂM TRA KHÁCH ĐÃ MUA SẢN PHẨM THÀNH CÔNG CHƯA
+// ==================================================
+
+async function hasCompletedPurchase(userId, productId) {
+    const [[row]] = await pool.query(
+        `SELECT EXISTS (
+            SELECT 1
+            FROM orders o
+            INNER JOIN order_items oi
+                ON oi.order_id = o.id
+            WHERE o.user_id = ?
+              AND oi.product_id = ?
+              AND o.status = 'delivered'
+              AND o.payment_status = 'paid'
+              AND oi.quantity > 0
+        ) AS can_review`,
+        [userId, productId]
+    );
+
+    return Number(row.can_review) === 1;
+}
+
+
+// ==================================================
+// 2. TÍNH ĐIỂM TRUNG BÌNH VÀ TỔNG LƯỢT ĐÁNH GIÁ
+// ==================================================
+
+async function getRatingSummary(productId) {
+    const [[row]] = await pool.query(
+        `SELECT
+            COUNT(*) AS review_count,
+            COALESCE(
+                ROUND(AVG(rating), 1),
+                0
+            ) AS average_rating
+         FROM product_reviews
+         WHERE product_id = ?`,
+        [productId]
+    );
+
+    return {
+        review_count: Number(row.review_count),
+        average_rating: Number(row.average_rating)
+    };
+}
+
+
+// ==================================================
+// 3. LẤY SỐ SAO KHÁCH HÀNG ĐÃ ĐÁNH GIÁ
+// ==================================================
+
+async function getMyRating(userId, productId) {
+    const [[row]] = await pool.query(
+        `SELECT rating
+         FROM product_reviews
+         WHERE user_id = ?
+           AND product_id = ?
+         LIMIT 1`,
+        [userId, productId]
+    );
+
+    return row ? Number(row.rating) : null;
+}
+
+
+// ==================================================
+// 4. LƯU HOẶC CẬP NHẬT ĐÁNH GIÁ 1-5 SAO
+// ==================================================
+
+async function saveRating(userId, productId, rating) {
+    await pool.query(
+        `INSERT INTO product_reviews
+            (user_id, product_id, rating)
+         VALUES (?, ?, ?)
+         ON DUPLICATE KEY UPDATE
+            rating = VALUES(rating)`,
+        [userId, productId, rating]
+    );
+
+    return getRatingSummary(productId);
 }
 
 module.exports = {
@@ -184,5 +296,9 @@ module.exports = {
     getLastCommentTime,
     addComment,
     deleteComment,
-    getFeaturedProducts
+    getFeaturedProducts,
+    hasCompletedPurchase,
+    getRatingSummary,
+    getMyRating,
+    saveRating
 };

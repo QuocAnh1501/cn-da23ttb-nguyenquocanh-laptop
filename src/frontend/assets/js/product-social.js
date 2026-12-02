@@ -29,10 +29,28 @@
     const commentList = document.getElementById(
         "socialCommentsList"
     );
+    // Các thành phần đánh giá 5 sao
+const ratingForm =
+    document.getElementById("productRatingForm");
+
+const ratingSummaryElement =
+    document.getElementById("productRatingSummary");
+
+const ratingNotice =
+    document.getElementById("productRatingNotice");
+
+const commentRestriction =
+    document.getElementById("socialCommentRestriction");
+
+const ratingMessage =
+    document.getElementById("productRatingMessage");
+
+const saveRatingButton =
+    document.getElementById("saveProductRating");
 
     // ==========================================
     // 1. GỌI API
-    // ==========================================
+    // ==========================================``
 
     async function request(path, options = {}, auth = false) {
         const headers = {
@@ -459,6 +477,252 @@
         }
     }
 
+// ==================================================
+// 10A. HIỂN THỊ ĐIỂM ĐÁNH GIÁ TRUNG BÌNH
+// ==================================================
+
+async function loadRatingSummary() {
+    if (!detailProductId || !ratingSummaryElement) return;
+
+    ratingSummaryElement.textContent =
+        "Đang tải điểm đánh giá...";
+
+    try {
+        const data = await request(
+            `/social/products/${detailProductId}/rating-summary`
+        );
+
+        const count = Number(data.review_count);
+        const average = Number(data.average_rating);
+
+        if (count === 0) {
+            ratingSummaryElement.textContent =
+                "☆☆☆☆☆ Chưa có đánh giá nào.";
+            return;
+        }
+
+        const rounded = Math.round(average);
+
+        const stars =
+            "★".repeat(rounded) +
+            "☆".repeat(5 - rounded);
+
+        ratingSummaryElement.textContent =
+            `${stars}  ${average.toFixed(1)}/5 ` +
+            `(${count} lượt đánh giá)`;
+
+    } catch (error) {
+        ratingSummaryElement.textContent =
+            "Không tải được đánh giá: " + error.message;
+    }
+}
+
+
+// ==================================================
+// 10B. TÔ MÀU CÁC SAO ĐÃ CHỌN
+// ==================================================
+
+function updateSelectedStars() {
+    if (!ratingForm) return;
+
+    const checked = ratingForm.querySelector(
+        'input[name="rating"]:checked'
+    );
+
+    const value = checked ? Number(checked.value) : 0;
+
+    ratingForm.querySelectorAll(
+        ".rating-choice"
+    ).forEach(label => {
+
+        const input = label.querySelector("input");
+
+        label.classList.toggle(
+            "active",
+            Number(input.value) <= value
+        );
+    });
+}
+
+ratingForm?.addEventListener(
+    "change",
+    updateSelectedStars
+);
+
+
+// ==================================================
+// 10C. KIỂM TRA KHÁCH ĐÃ MUA LAPTOP HAY CHƯA
+// ==================================================
+
+async function loadReviewAccess() {
+    if (!ratingForm || !commentForm || !detailProductId) {
+        return;
+    }
+
+    // Mặc định khóa cả hai chức năng
+    ratingForm.hidden = true;
+    commentForm.hidden = true;
+
+    // Chưa đăng nhập
+    if (!sessionStorage.getItem("laptop_token")) {
+
+        const text =
+            "Bạn cần đăng nhập và mua sản phẩm thành công " +
+            "trước khi được đánh giá hoặc bình luận.";
+
+        ratingNotice.textContent = text;
+        commentRestriction.textContent = text;
+
+        return;
+    }
+
+    try {
+        // Backend xác minh lịch sử mua hàng
+        const data = await request(
+            `/social/products/${detailProductId}/review-access`,
+            {},
+            true
+        );
+
+        const canReview = data.can_review === true;
+
+        // Không đủ điều kiện
+        if (!canReview) {
+            const text =
+                "Chỉ khách hàng đã mua, nhận hàng và " +
+                "thanh toán thành công mới được đánh giá " +
+                "hoặc bình luận sản phẩm này.";
+
+            ratingNotice.textContent = text;
+            commentRestriction.textContent = text;
+
+            return;
+        }
+
+        // Đủ điều kiện: mở cả hai form
+        ratingForm.hidden = false;
+        commentForm.hidden = false;
+
+        ratingNotice.textContent =
+            "✅ Đã xác minh mua hàng. " +
+            "Bạn có thể đánh giá sản phẩm.";
+
+        commentRestriction.textContent =
+            "✅ Bạn đã mua sản phẩm này và có thể bình luận.";
+
+        // Nếu đã đánh giá trước đó, khôi phục số sao
+        if (data.my_rating !== null &&
+            data.my_rating !== undefined) {
+
+            const input = ratingForm.querySelector(
+                `input[name="rating"][value="${Number(data.my_rating)}"]`
+            );
+
+            if (input) {
+                input.checked = true;
+            }
+
+            saveRatingButton.textContent =
+                "Cập nhật đánh giá";
+        } else {
+            ratingForm.querySelectorAll(
+                'input[name="rating"]'
+            ).forEach(input => {
+                input.checked = false;
+            });
+
+            saveRatingButton.textContent =
+                "Gửi đánh giá";
+        }
+
+        updateSelectedStars();
+
+    } catch (error) {
+        ratingNotice.textContent =
+            "Không thể xác minh mua hàng: " +
+            error.message;
+
+        commentRestriction.textContent =
+            "Chưa thể mở bình luận. " +
+            "Vui lòng thử tải lại trang.";
+    }
+}
+
+
+// ==================================================
+// 10D. GỬI HOẶC CẬP NHẬT ĐÁNH GIÁ
+// ==================================================
+
+ratingForm?.addEventListener(
+    "submit",
+    async event => {
+
+        event.preventDefault();
+
+        if (!detailProductId) return;
+
+        const selected = ratingForm.querySelector(
+            'input[name="rating"]:checked'
+        );
+
+        if (!selected) {
+            ratingMessage.textContent =
+                "Vui lòng chọn từ 1 đến 5 sao.";
+            return;
+        }
+
+        const rating = Number(selected.value);
+
+        if (!Number.isInteger(rating) ||
+            rating < 1 || rating > 5) {
+            ratingMessage.textContent =
+                "Số sao không hợp lệ.";
+            return;
+        }
+
+        saveRatingButton.disabled = true;
+        ratingMessage.textContent =
+            "Đang lưu đánh giá...";
+
+        try {
+            await request(
+                `/social/products/${detailProductId}/rating`,
+                {
+                    method: "PUT",
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify({ rating })
+                },
+                true
+            );
+
+            ratingMessage.textContent =
+                `Đã lưu đánh giá ${rating}/5 sao thành công.`;
+
+            ratingMessage.style.color = "#15803d";
+
+            saveRatingButton.textContent =
+                "Cập nhật đánh giá";
+
+            // Cập nhật điểm trung bình
+            await loadRatingSummary();
+
+        } catch (error) {
+
+            ratingMessage.textContent =
+                error.message;
+
+            ratingMessage.style.color = "#dc2626";
+
+        } finally {
+            saveRatingButton.disabled = false;
+        }
+    }
+);
+
     // ==========================================
     // 10. KHỞI TẠO
     // ==========================================
@@ -485,7 +749,14 @@
             await initialization;
 
             refreshButtons();
-            await loadComments();
+
+            // Tải bình luận công khai
+            // đồng thời kiểm tra quyền và tải đánh giá
+            await Promise.all([
+                loadComments(),
+                loadReviewAccess(),
+                loadRatingSummary()
+            ]);
         }
     );
 })();
