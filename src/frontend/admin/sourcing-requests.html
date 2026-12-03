@@ -1,0 +1,235 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Đề nghị nhập laptop - Admin</title>
+
+    <link rel="stylesheet"
+          href="../assets/css/admin.css">
+
+    <link rel="stylesheet"
+          href="../assets/css/admin-management.css">
+
+    <style>
+        .sourcing-table td {
+            vertical-align: top;
+            min-width: 90px;
+        }
+
+        .sourcing-table textarea {
+            width: 210px;
+            min-height: 65px;
+            padding: 8px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            font: inherit;
+        }
+
+        .sourcing-table select {
+            padding: 8px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            background: white;
+        }
+
+        .sourcing-table a {
+            color: #2563eb;
+        }
+
+        .sourcing-table button {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 7px;
+            background: #2563eb;
+            color: white;
+            cursor: pointer;
+        }
+
+        .sourcing-table button:disabled {
+            opacity: 0.5;
+        }
+
+        .sourcing-note {
+            color: #64748b;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+    </style>
+
+    <script
+        src="../assets/js/admin/management-common.js"
+        defer></script>
+
+    <script
+        src="../assets/js/admin/sourcing-requests.js"
+        defer></script>
+</head>
+
+<body>
+
+    <p id="adminStatus"
+       class="admin-status"
+       role="status">
+        Đang xác thực Admin...
+    </p>
+
+    <div id="adminApp" class="admin-layout" hidden>
+
+        <aside class="admin-sidebar">
+
+            <a href="products.html" class="admin-logo">
+                💻 Laptop Store
+                <small>ADMIN PANEL</small>
+            </a>
+
+            <nav class="admin-menu">
+
+                <a href="products.html">
+                    📦 Quản lý sản phẩm
+                </a>
+
+                <a href="inventory.html">
+                    🏬 Quản lý tồn kho
+                </a>
+
+                <a href="categories.html">
+                    📁 Quản lý danh mục
+                </a>
+
+                <a href="orders.html">
+                    🧾 Quản lý đơn hàng
+                </a>
+
+                <a href="users.html">
+                    👥 Quản lý người dùng
+                </a>
+
+                <a href="showcase.html">
+                    ⭐ Nổi bật & bán chạy
+                </a>
+
+                <a href="pricing.html">
+                    🎟️ Mã giảm giá & phí ship
+                </a>
+
+                <a href="sourcing-requests.html">
+                    📩 Đề nghị nhập laptop
+                </a>
+                <a href="revenue.html">
+                    📊 Thống kê doanh thu
+                </a>
+
+                <a href="home-content.html">
+                    🎨 Quản lý trang chủ
+                </a>
+
+                <a href="../index.html">
+                    🏠 Xem cửa hàng
+                </a>
+
+            </nav>
+
+            <div class="sidebar-bottom">
+                <span id="adminName"></span>
+
+                <button id="adminLogout" type="button">
+                    Đăng xuất
+                </button>
+            </div>
+
+        </aside>
+
+        <div class="admin-main">
+
+            <header class="admin-topbar">
+                <div>
+                    <span>HỆ THỐNG QUẢN TRỊ</span>
+                    <h2>Đề nghị nhập laptop</h2>
+                </div>
+
+                <div class="admin-avatar">
+                    👤 Admin
+                </div>
+            </header>
+
+            <main class="admin-content">
+
+                <div class="admin-page-title">
+                    <h1>📩 Yêu cầu nhập laptop từ khách</h1>
+
+                    <p>
+                        Tiếp nhận những mẫu laptop khách
+                        tìm thấy qua chatbot AI.
+                    </p>
+                </div>
+
+                <section class="admin-panel">
+
+                    <div class="panel-heading">
+                        <h2>Danh sách yêu cầu</h2>
+
+                        <button id="sourcingReload"
+                                type="button"
+                                class="admin-orders-btn">
+                            Làm mới
+                        </button>
+                    </div>
+
+                    <p class="sourcing-note">
+                        Admin cần kiểm tra cấu hình,
+                        nguồn cung cấp và giá thực tế
+                        trước khi quyết định nhập hàng.
+                        Trạng thái hoàn thành chỉ nên
+                        đặt sau khi đã xử lý yêu cầu.
+                    </p>
+
+                    <p id="sourcingMessage"
+                       role="status"
+                       aria-live="polite"></p>
+
+                    <div class="admin-table-wrap">
+
+                        <table class="admin-table sourcing-table">
+
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Khách hàng</th>
+                                    <th>Laptop yêu cầu</th>
+                                    <th>Nhu cầu</th>
+                                    <th>Nguồn</th>
+                                    <th>Ngày gửi</th>
+                                    <th>Trạng thái</th>
+                                    <th>Ghi chú Admin</th>
+                                    <th>Thao tác</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="sourcingTable"></tbody>
+
+                        </table>
+
+                    </div>
+
+                    <p class="sourcing-note">
+                        Sau khi chấp nhận nhập hàng,
+                        Admin có thể vào
+                        <a href="product-form.html">
+                            Thêm laptop mới
+                        </a>
+                        để tạo sản phẩm khi đã xác minh
+                        thông tin và có hàng thực tế.
+                    </p>
+
+                </section>
+
+            </main>
+        </div>
+    </div>
+
+</body>
+</html>

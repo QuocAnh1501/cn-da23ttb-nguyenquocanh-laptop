@@ -136,7 +136,8 @@ async function saveExchange(
     sessionId,
     userId,
     userMessage,
-    assistantMessage
+    assistantMessage,
+    resources = {}
 ) {
     const connection = await pool.getConnection();
 
@@ -167,12 +168,16 @@ async function saveExchange(
             [sessionId, userMessage]
         );
 
-        // Lưu câu trả lời của AI
+        // Lưu câu trả lời AI và danh sách laptop được đề xuất
         await connection.query(
             `INSERT INTO chat_messages
-             (session_id, role, content)
-             VALUES (?, 'assistant', ?)`,
-            [sessionId, assistantMessage]
+                (session_id, role, content, resources_json)
+            VALUES (?, 'assistant', ?, ?)`,
+            [
+                sessionId,
+                assistantMessage,
+                JSON.stringify(resources)
+            ]
         );
 
         // Cập nhật thời gian hoạt động của cuộc trò chuyện
@@ -218,18 +223,29 @@ async function deleteSession(sessionId, userId) {
 }
 
 
- // Lấy tối đa 50 tin nhắn gần nhất của một cuộc trò chuyện
+
+// ==================================================
+// LẤY LỊCH SỬ CHAT KÈM LINK SẢN PHẨM
+// ==================================================
+
 async function getSessionMessages(sessionId, userId) {
     const [rows] = await pool.query(
-        `SELECT recent.id,
-                recent.role,
-                recent.content,
-                recent.created_at
+        `SELECT
+            recent.id,
+            recent.role,
+            recent.content,
+            recent.created_at,
+            recent.resources_json
          FROM (
-             SELECT m.id, m.role, m.content, m.created_at
+             SELECT
+                m.id,
+                m.role,
+                m.content,
+                m.created_at,
+                m.resources_json
              FROM chat_messages m
-             JOIN chat_sessions s
-                 ON m.session_id = s.id
+             INNER JOIN chat_sessions s
+                ON m.session_id = s.id
              WHERE m.session_id = ?
                AND s.user_id = ?
              ORDER BY m.id DESC
@@ -239,9 +255,29 @@ async function getSessionMessages(sessionId, userId) {
         [sessionId, userId]
     );
 
-    return rows;
-}
+    return rows.map(row => {
+        let resources = {};
 
+        try {
+            resources = row.resources_json
+                ? (
+                    typeof row.resources_json === "string"
+                        ? JSON.parse(row.resources_json)
+                        : row.resources_json
+                )
+                : {};
+        } catch {
+            resources = {};
+        }
+
+        const { resources_json, ...message } = row;
+
+        return {
+            ...message,
+            ...resources
+        };
+    });
+}
 
 module.exports = {
     getAvailableProducts,

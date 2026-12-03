@@ -135,6 +135,17 @@ const productSocialRoutes =
     require("./routes/productSocialRoutes");
 
 app.use("/api/social", productSocialRoutes);
+// ==============================================
+// API ĐỀ NGHỊ NHẬP LAPTOP TỪ CHATBOT
+// ==============================================
+
+const productSourcingRoutes =
+    require("./routes/productSourcingRoutes");
+
+app.use(
+    "/api/sourcing-requests",
+    productSourcingRoutes
+);
 
 // ==============================================
 // 12. MIDDLEWARE XỬ LÝ LỖI

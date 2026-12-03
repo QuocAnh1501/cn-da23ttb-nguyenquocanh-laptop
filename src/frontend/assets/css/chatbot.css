@@ -161,3 +161,123 @@
     }
 }
 
+/* ==========================================
+   CHATBOT - LAPTOP ĐƯỢC AI GIỚI THIỆU
+   ========================================== */
+
+.ls-chat-products {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+
+    margin-top: 16px;
+    padding-top: 12px;
+
+    border-top: 1px solid #cbd5e1;
+}
+
+.ls-chat-product-card {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    background: #ffffff;
+}
+
+.ls-chat-product-card strong {
+    color: #17233b;
+    font-size: 14px;
+}
+
+.ls-chat-product-card p {
+    margin: 0;
+    font-size: 13px;
+    color: #64748b;
+    line-height: 1.6;
+}
+
+.ls-chat-product-price {
+    color: #dc2626 !important;
+    font-weight: 700;
+}
+
+.ls-chat-buy-link {
+    display: block;
+
+    padding: 10px 12px;
+    border-radius: 8px;
+
+    background: #2563eb;
+    color: #ffffff !important;
+
+    text-decoration: none;
+    text-align: center;
+
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.ls-chat-buy-link:hover {
+    background: #1d4ed8;
+}
+
+@media (max-width: 640px) {
+    .ls-chat-product-card {
+        padding: 10px;
+    }
+}
+
+/* TÌM KIẾM LAPTOP NGOÀI CỬA HÀNG */
+
+.ls-chat-external {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    margin-top: 15px;
+    padding-top: 12px;
+
+    border-top: 1px solid #cbd5e1;
+}
+
+.ls-chat-external a {
+    color: #1d4ed8;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+    text-decoration: underline;
+}
+
+.ls-chat-external button,
+.ls-chat-outside-action button {
+    width: 100%;
+    padding: 10px 12px;
+
+    border: 1px solid #93c5fd;
+    border-radius: 8px;
+
+    background: white;
+    color: #1d4ed8;
+
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.ls-chat-external button:hover,
+.ls-chat-outside-action button:hover {
+    background: #eff6ff;
+}
+
+.ls-chat-outside-action {
+    width: 90%;
+    align-self: flex-start;
+}
+
+.ls-chat-external button:disabled,
+.ls-chat-outside-action button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}

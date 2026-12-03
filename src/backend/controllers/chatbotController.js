@@ -75,10 +75,32 @@ async function deleteSession(req, res, next) {
     }
 }
 
+// POST /api/chatbot/external-search
+
+async function searchExternal(req, res, next) {
+    try {
+        const result =
+            await chatbotService.searchExternalLaptops(
+                req.user.id,
+                req.body?.session_id,
+                req.body?.query
+            );
+
+        res.json({
+            success: true,
+            message: "Đã tìm kiếm nguồn tham khảo",
+            data: result
+        });
+
+    } catch (error) {
+        next(error);
+    }
+}
 
 module.exports = {
     sendMessage,
     getSessions,
     getSessionDetail,
-    deleteSession
+    deleteSession,
+    searchExternal
 };

@@ -15,7 +15,12 @@ router.post(
     chatbotRateLimiter,
     chatbotController.sendMessage
 );
-
+// Gemini tìm thông tin laptop ngoài cửa hàng
+router.post(
+    "/external-search",
+    chatbotRateLimiter,
+    chatbotController.searchExternal
+);
 // Xem lịch sử
 router.get("/sessions", chatbotController.getSessions);
 
