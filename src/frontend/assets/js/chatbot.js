@@ -346,9 +346,6 @@
 
                 bubble.appendChild(list);
             }
-
-            // Nếu đây là kết quả Google Search
-            renderExternalResources(bubble, data);
         }
 
         messages.appendChild(bubble);
@@ -357,107 +354,7 @@
     }
 
     // ==========================================
-    // 5. HIỂN THỊ LINK NGUỒN NGOÀI
-    // ==========================================
-
-    function renderExternalResources(bubble, data) {
-        if (!data?.is_external) return;
-
-        const box = document.createElement("div");
-
-        box.className = "ls-chat-external";
-
-        const title =
-            document.createElement("strong");
-
-        title.textContent =
-            "🌐 Nguồn tham khảo bên ngoài";
-
-        box.appendChild(title);
-
-        const sources = Array.isArray(
-            data.external_sources
-        )
-            ? data.external_sources
-            : [];
-
-        for (const source of sources) {
-            try {
-                const url = new URL(source.url);
-
-                if (
-                    url.protocol !== "https:" ||
-                    url.username ||
-                    url.password
-                ) {
-                    continue;
-                }
-
-                // Link nguồn web
-                const link =
-                    document.createElement("a");
-
-                link.href = url.href;
-                link.target = "_blank";
-
-                link.rel =
-                    "noopener noreferrer";
-
-                link.textContent =
-                    source.title || url.hostname;
-
-                // Nút gửi đề nghị từ nguồn này
-                const request =
-                    document.createElement("button");
-
-                request.type = "button";
-
-                request.textContent =
-                    "📩 Đề nghị nhập từ nguồn này";
-
-                request.addEventListener(
-                    "click",
-                    () => {
-                        submitSourcingRequest(
-                            data.search_query,
-                            url.href
-                        );
-                    }
-                );
-
-                box.append(
-                    link,
-                    request
-                );
-
-            } catch {
-                // Bỏ qua URL sai
-            }
-        }
-
-        // Gửi đề nghị thủ công
-        const manual =
-            document.createElement("button");
-
-        manual.type = "button";
-
-        manual.textContent =
-            "📩 Đề nghị nhập laptop khác";
-
-        manual.addEventListener("click", () => {
-            submitSourcingRequest(
-                data.search_query,
-                null
-            );
-        });
-
-        box.appendChild(manual);
-
-        bubble.appendChild(box);
-    }
-
-    // ==========================================
-    // 6. GỬI ĐỀ NGHỊ NHẬP LAPTOP CHO ADMIN
+    // 5. GỬI ĐỀ NGHỊ NHẬP LAPTOP CHO ADMIN
     // ==========================================
 
     async function submitSourcingRequest(
@@ -542,173 +439,56 @@
     }
 
     // ==========================================
-    // 7. NÚT TÌM THÊM LAPTOP NGOÀI CỬA HÀNG
-    // ==========================================
-
-    function showOutsideSearchButton(question) {
-        const box =
-            document.createElement("div");
-
-        box.className =
-            "ls-chat-outside-action";
-
-        const button =
-            document.createElement("button");
-
-        button.type = "button";
-
-        button.textContent =
-            "🌐 Tìm thêm laptop ngoài cửa hàng";
-
-        button.addEventListener(
-            "click",
-            async () => {
-                if (sending) return;
-
-                button.disabled = true;
-
-                try {
-                    await searchOutside(question);
-
-                } finally {
-                    button.disabled = false;
-                }
-            }
-        );
-
-        box.appendChild(button);
-
-        messages.appendChild(box);
-
-        scrollToBottom();
-    }
-
-    // ==========================================
-    // 8. NÚT GỬI YÊU CẦU KHI GEMINI HẾT QUOTA
+    // 6. NÚT ĐỀ NGHỊ NHẬP KHI KHÔNG CÓ SẢN PHẨM
     // ==========================================
 
     function showManualRequestButton(question) {
-        const box =
-            document.createElement("div");
+        const normalizedQuestion = String(question || "").trim();
 
-        box.className =
-            "ls-chat-outside-action";
+        if (!normalizedQuestion) return;
 
-        const notice =
-            document.createElement("p");
+        // Tránh tạo nhiều nút đề nghị cho cùng một câu hỏi
+        const alreadyExists = Array.from(
+            messages.querySelectorAll(".ls-chat-sourcing-action")
+        ).some(box =>
+            box.dataset.sourcingQuestion === normalizedQuestion
+        );
 
+        if (alreadyExists) return;
+
+        const box = document.createElement("div");
+        box.className = "ls-chat-sourcing-action";
+        box.dataset.sourcingQuestion = normalizedQuestion;
+
+        const notice = document.createElement("p");
         notice.textContent =
-            "Chưa thể tìm được nguồn tham khảo. " +
-            "Bạn vẫn có thể gửi đề nghị nhập laptop " +
-            "để Admin xem xét.";
+            "Hiện cửa hàng chưa có laptop phù hợp " +
+            "với nhu cầu của bạn. Bạn có thể gửi " +
+            "đề nghị nhập hàng để Admin xem xét.";
 
-        const button =
-            document.createElement("button");
-
+        const button = document.createElement("button");
         button.type = "button";
+        button.textContent = "📩 Gửi đề nghị nhập laptop";
 
-        button.textContent =
-            "📩 Gửi đề nghị nhập laptop";
+        button.addEventListener("click", async () => {
+            if (sourcingBusy) return;
 
-        button.addEventListener(
-            "click",
-            async () => {
-                button.disabled = true;
+            button.disabled = true;
 
-                try {
-                    await submitSourcingRequest(
-                        question,
-                        null
-                    );
-
-                } finally {
-                    button.disabled = false;
-                }
+            try {
+                await submitSourcingRequest(normalizedQuestion, null);
+            } finally {
+                button.disabled = false;
             }
-        );
+        });
 
-        box.append(
-            notice,
-            button
-        );
-
+        box.append(notice, button);
         messages.appendChild(box);
-
         scrollToBottom();
     }
 
     // ==========================================
-    // 9. TÌM KIẾM NGOÀI QUA GEMINI SEARCH
-    // ==========================================
-
-    async function searchOutside(question) {
-        if (sending) return;
-
-        setSending(true);
-
-        setStatus(
-            "Gemini đang tìm thông tin từ web..."
-        );
-
-        try {
-            const body = {
-                query: question
-            };
-
-            if (sessionId !== null) {
-                body.session_id = sessionId;
-            }
-
-            const data = await apiRequest(
-                "/chatbot/external-search",
-                {
-                    method: "POST",
-                    body: JSON.stringify(body)
-                }
-            );
-
-            sessionId = data.session_id;
-
-            if (sessionKey && sessionId) {
-                sessionStorage.setItem(
-                    sessionKey,
-                    String(sessionId)
-                );
-            }
-
-            // Hiển thị câu hỏi tìm web
-            addMessage(
-                "Tìm thêm laptop bên ngoài: " + question,
-                "user"
-            );
-
-            // Hiển thị kết quả và nguồn Google Search
-            addMessage(
-                data.answer,
-                "assistant",
-                data
-            );
-
-            setStatus("");
-
-        } catch (error) {
-            // Gemini bị lỗi 429 hoặc lỗi khác
-            setStatus(
-                error.message ||
-                "Chưa thể tìm kiếm laptop bên ngoài.",
-                "#dc2626"
-            );
-
-            // Vẫn cho khách gửi đề nghị trực tiếp
-            showManualRequestButton(question);
-
-        } finally {
-            setSending(false);
-        }
-    }
-
-    // ==========================================
-    // 10. KHÔI PHỤC LỊCH SỬ CHAT
+    // 7. KHÔI PHỤC LỊCH SỬ CHAT
     // ==========================================
 
     async function restoreChat() {
@@ -760,18 +540,12 @@
                 }
 
                 if (item.role === "assistant") {
-                    // Khôi phục nút tìm bên ngoài
-                    // cho câu trả lời nội bộ
+                    // Khôi phục nút đề nghị nhập nếu backend đã lưu trạng thái
                     if (
                         lastQuestion &&
-                        !item.is_external &&
-                        !lastQuestion.startsWith(
-                            "Tìm thêm laptop bên ngoài:"
-                        )
+                        item.no_matching_products === true
                     ) {
-                        showOutsideSearchButton(
-                            lastQuestion
-                        );
+                        showManualRequestButton(lastQuestion);
                     }
 
                     lastQuestion = null;
@@ -797,7 +571,7 @@
     }
 
     // ==========================================
-    // 11. GIAO DIỆN CHÀO MỪNG VÀ MỞ ĐÓNG
+    // 8. GIAO DIỆN CHÀO MỪNG VÀ MỞ ĐÓNG
     // ==========================================
 
     function showWelcome() {
@@ -852,7 +626,7 @@
     });
 
     // ==========================================
-    // 12. GỬI CÂU HỎI CHO GEMINI TƯ VẤN
+    // 9. GỬI CÂU HỎI CHO GEMINI TƯ VẤN
     // ==========================================
 
     form.addEventListener(
@@ -930,10 +704,10 @@
                     data
                 );
 
-                // Cho khách chọn tìm thêm bên ngoài
-                showOutsideSearchButton(
-                    question
-                );
+                // Chỉ hiện đề nghị nhập khi không có sản phẩm phù hợp
+                if (data.no_matching_products === true) {
+                    showManualRequestButton(question);
+                }
 
                 setStatus("");
 
@@ -954,7 +728,7 @@
     );
 
     // ==========================================
-    // 13. KHỞI TẠO CHATBOT
+    // 10. KHỞI TẠO CHATBOT
     // ==========================================
 
     showWelcome();

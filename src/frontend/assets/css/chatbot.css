@@ -281,3 +281,40 @@
     opacity: 0.6;
     cursor: wait;
 }
+
+/* NÚT ĐỀ NGHỊ NHẬP LAPTOP */
+
+.ls-chat-sourcing-action {
+    width: 90%;
+    margin: 10px 0 12px;
+    padding: 0;
+    align-self: flex-start;
+}
+
+.ls-chat-sourcing-action p {
+    font-size: 14px;
+    line-height: 1.6;
+    margin: 0 0 10px;
+    color: #334155;
+}
+
+.ls-chat-sourcing-action button {
+    width: 100%;
+    padding: 11px 14px;
+    border: 1px solid #93c5fd;
+    border-radius: 9px;
+    background: #ffffff;
+    color: #2563eb;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.ls-chat-sourcing-action button:hover {
+    background: #eff6ff;
+}
+
+.ls-chat-sourcing-action button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
