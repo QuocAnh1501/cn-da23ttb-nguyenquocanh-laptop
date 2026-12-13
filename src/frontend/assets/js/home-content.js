@@ -1,331 +1,534 @@
 
 /* ==================================================
-   LAPTOP STORE - NỘI DUNG TRANG CHỦ TỪ MARIA DB
-
-   - Hiển thị banner do Admin tạo
-   - Tự chuyển banner
-   - Hiển thị các chương trình đang bật
-   - Giữ nội dung tĩnh làm dự phòng
+   ADMIN - QUẢN LÝ BANNER VÀ CHƯƠNG TRÌNH
+   Hỗ trợ:
+   - Chọn ảnh từ máy tính và tải lên backend
+   - Nhập link ảnh HTTP/HTTPS
+   - Xem trước ảnh
+   - Thêm, sửa, ẩn, xóa nội dung
    ================================================== */
 
 (() => {
     "use strict";
 
-    const API = "http://localhost:3000/api/home-content";
+    const {
+        $, api, element, button, message, start
+    } = window.LaptopAdmin;
 
-    const bannerSection =
-        document.getElementById("managedBannerSection");
+    const API_BASE = "http://localhost:3000/api";
 
-    const bannerBox =
-        document.getElementById("managedBanner");
+    const form = $("homeContentForm");
 
-    const promoSection =
-        document.getElementById("managedPromotionsSection");
-
-    const promoBox =
-        document.getElementById("managedPromotions");
-
-    // Tạo phần tử an toàn, không sử dụng innerHTML
-    function el(tag, text, className = "") {
-        const node = document.createElement(tag);
-        node.textContent = text ?? "";
-
-        if (className) node.className = className;
-
-        return node;
-    }
+    let items = [];
+    let editingId = null;
+    let busy = false;
+    let previewObjectUrl = null;
 
     // ==================================================
-    // 1. TẠO BANNER
-    // ==================================================
-
-    function renderBanners(items) {
-        if (!items.length || !bannerBox) return;
-
-        bannerBox.replaceChildren();
-
-        const slides = [];
-
-        for (const item of items) {
-            const slide = el(
-                "div",
-                "",
-                `home-banner-slide banner-${item.theme}`
-            );
-
-            const content = el(
-                "div", "", "home-banner-content"
-            );
-
-            if (item.tag) {
-                content.appendChild(
-                    el("span", item.tag, "home-banner-label")
-                );
-            }
-
-            content.appendChild(el("h2", item.title));
-
-            if (item.description) {
-                content.appendChild(
-                    el("p", item.description)
-                );
-            }
-
-            if (item.button_text) {
-                const link = el(
-                    "a",
-                    item.button_text,
-                    "home-banner-btn"
-                );
-
-                link.href = item.button_link;
-                content.appendChild(link);
-            }
-
-            const visual = el(
-                "div", "", "home-banner-visual"
-            );
-
-            if (item.image_url) {
-                const image = document.createElement("img");
-
-                image.src = item.image_url;
-                image.alt = item.title;
-                image.loading = "lazy";
-
-                image.addEventListener("error", () => {
-                    visual.replaceChildren(
-                        el("span", "💻")
-                    );
-                });
-
-                visual.appendChild(image);
-            } else {
-                visual.appendChild(el("span", "💻"));
-            }
-
-            slide.append(content, visual);
-            bannerBox.appendChild(slide);
-            slides.push(slide);
-        }
-
-        // ==================================================
-        // 2. ĐIỀU KHIỂN BANNER
-        // ==================================================
-
-        const controls = el(
-            "div", "", "home-banner-controls"
-        );
-
-        const prev = el("button", "‹");
-        const next = el("button", "›");
-        const dotsBox = el("div", "", "home-banner-dots");
-
-        prev.type = "button";
-        next.type = "button";
-
-        prev.setAttribute("aria-label", "Banner trước");
-        next.setAttribute("aria-label", "Banner tiếp theo");
-
-        const dots = [];
-
-        slides.forEach((slide, index) => {
-            const dot = el("button", "", "home-banner-dot");
-
-            dot.type = "button";
-            dot.setAttribute(
-                "aria-label",
-                `Chuyển đến banner ${index + 1}`
-            );
-
-            dot.addEventListener("click", () => {
-                show(index);
-            });
-
-            dotsBox.appendChild(dot);
-            dots.push(dot);
-        });
-
-        controls.append(prev, dotsBox, next);
-
-        if (slides.length > 1) {
-            bannerBox.appendChild(controls);
-        }
-
-        let currentIndex = 0;
-        let paused = false;
-
-        function show(index) {
-            currentIndex =
-                (index + slides.length) % slides.length;
-
-            slides.forEach((slide, i) => {
-                const active = i === currentIndex;
-                slide.hidden = !active;
-
-                dots[i].classList.toggle("active", active);
-                dots[i].setAttribute(
-                    "aria-current",
-                    active ? "true" : "false"
-                );
-            });
-        }
-
-        prev.addEventListener("click", () => {
-            show(currentIndex - 1);
-        });
-
-        next.addEventListener("click", () => {
-            show(currentIndex + 1);
-        });
-
-        bannerBox.addEventListener("mouseenter", () => {
-            paused = true;
-        });
-
-        bannerBox.addEventListener("mouseleave", () => {
-            paused = false;
-        });
-
-        bannerBox.addEventListener("focusin", () => {
-            paused = true;
-        });
-
-        bannerBox.addEventListener("focusout", event => {
-            if (!bannerBox.contains(event.relatedTarget)) {
-                paused = false;
-            }
-        });
-
-        show(0);
-
-        // Chỉ hiển thị vùng động khi đã tạo thành công
-        bannerSection.hidden = false;
-
-        const staticBanner =
-            document.getElementById("staticBannerSection");
-
-        if (staticBanner) staticBanner.hidden = true;
-
-        // Tự chuyển sau 6 giây
-        const reducedMotion = window.matchMedia(
-            "(prefers-reduced-motion: reduce)"
-        ).matches;
-
-        if (slides.length > 1 && !reducedMotion) {
-            setInterval(() => {
-                if (!paused && !document.hidden) {
-                    show(currentIndex + 1);
-                }
-            }, 6000);
-        }
-    }
-
-    // ==================================================
-    // 3. HIỂN THỊ CHƯƠNG TRÌNH
-    // ==================================================
-
-    function renderPromotions(items) {
-        if (!items.length || !promoBox) return;
-
-        promoBox.replaceChildren();
-
-        for (const item of items) {
-            const card = el(
-                "article",
-                "",
-                `home-promo-card promo-${item.theme}`
-            );
-
-            if (item.tag) {
-                card.appendChild(
-                    el("span", item.tag, "home-promo-tag")
-                );
-            }
-
-            if (item.image_url) {
-                const image =
-                    document.createElement("img");
-
-                image.className = "managed-promo-image";
-                image.src = item.image_url;
-                image.alt = item.title;
-                image.loading = "lazy";
-
-                image.addEventListener("error", () => {
-                    image.remove();
-                });
-
-                card.appendChild(image);
-            }
-
-            card.appendChild(
-                el("h3", item.title)
-            );
-
-            if (item.description) {
-                card.appendChild(
-                    el("p", item.description)
-                );
-            }
-
-            if (item.button_text) {
-                const link = el("a", item.button_text);
-                link.href = item.button_link;
-                card.appendChild(link);
-            }
-
-            promoBox.appendChild(card);
-        }
-
-        promoSection.hidden = false;
-
-        const staticPromo = document.querySelector(
-            "[data-static-promotions]"
-        );
-
-        if (staticPromo) staticPromo.hidden = true;
-    }
-
-    // ==================================================
-    // 4. TẢI DỮ LIỆU TỪ BACKEND
+    // 1. TẢI DANH SÁCH
     // ==================================================
 
     async function load() {
-        try {
-            const response = await fetch(API);
+        items = await api("/home-content/admin/all");
+        render();
+    }
 
-            if (!response.ok) {
-                throw new Error(`HTTP ${response.status}`);
-            }
+    // ==================================================
+    // 2. TRẠNG THÁI
+    // ==================================================
 
-            const result = await response.json();
+    function setBusy(value) {
+        busy = value;
 
-            if (!result.success ||
-                !Array.isArray(result.data)) {
-                throw new Error("Dữ liệu không hợp lệ");
-            }
+        $("saveHomeContent").disabled = value;
+        $("reloadHomeContent").disabled = value;
+        $("cancelHomeEdit").disabled = value;
 
-            const banners = result.data.filter(
-                item => item.type === "banner"
-            );
+        render();
+    }
 
-            const promotions = result.data.filter(
-                item => item.type === "promotion"
-            );
+    // ==================================================
+    // 3. XEM TRƯỚC ẢNH
+    // ==================================================
 
-            renderBanners(banners);
-            renderPromotions(promotions);
-
-        } catch (error) {
-            console.error(
-                "Không tải được nội dung trang chủ:",
-                error
-            );
-
-            // Giữ nguyên banner và chương trình tĩnh
+    function clearPreviewObjectUrl() {
+        if (previewObjectUrl) {
+            URL.revokeObjectURL(previewObjectUrl);
+            previewObjectUrl = null;
         }
     }
 
-    load();
+    function showPreview(url) {
+        const image = $("homeImagePreview");
+
+        clearPreviewObjectUrl();
+
+        if (!url) {
+            image.hidden = true;
+            image.removeAttribute("src");
+            return;
+        }
+
+        image.onerror = () => {
+            image.hidden = true;
+        };
+
+        image.onload = () => {
+            image.hidden = false;
+        };
+
+        image.src = url;
+    }
+
+    function previewImage() {
+        const file = $("homeImageFile").files[0];
+
+        // Ưu tiên ảnh vừa chọn từ máy tính
+        if (file) {
+            if (!file.type.startsWith("image/")) {
+                message(
+                    "homeContentMessage",
+                    "File đã chọn không phải ảnh hợp lệ",
+                    true
+                );
+                return;
+            }
+
+            clearPreviewObjectUrl();
+
+            previewObjectUrl = URL.createObjectURL(file);
+
+            showPreviewWithoutRevoke(previewObjectUrl);
+            return;
+        }
+
+        // Nếu không chọn file thì xem trước link ảnh
+        const url = $("homeImageUrl").value.trim();
+
+        if (!url) {
+            showPreview("");
+            return;
+        }
+
+        try {
+            const parsed = new URL(url);
+
+            if (!["http:", "https:"].includes(parsed.protocol)) {
+                showPreview("");
+                return;
+            }
+
+            showPreview(parsed.href);
+        } catch {
+            showPreview("");
+        }
+    }
+
+    function showPreviewWithoutRevoke(url) {
+        const image = $("homeImagePreview");
+
+        image.onerror = () => {
+            image.hidden = true;
+        };
+
+        image.onload = () => {
+            image.hidden = false;
+        };
+
+        image.src = url;
+        image.hidden = false;
+    }
+
+    $("homeImageFile").addEventListener("change", previewImage);
+
+    $("homeImageUrl").addEventListener("input", () => {
+        if (!$("homeImageFile").files.length) {
+            previewImage();
+        }
+    });
+
+    // ==================================================
+    // 4. TẢI ẢNH LÊN BACKEND
+    // ==================================================
+
+    async function uploadImage(file) {
+        if (!file) return "";
+
+        const allowedTypes = [
+            "image/jpeg",
+            "image/png",
+            "image/webp"
+        ];
+
+        if (!allowedTypes.includes(file.type)) {
+            throw new Error("Chỉ hỗ trợ ảnh JPG, PNG hoặc WebP");
+        }
+
+        if (file.size > 5 * 1024 * 1024) {
+            throw new Error("Ảnh không được vượt quá 5MB");
+        }
+
+        const token = sessionStorage.getItem("laptop_token");
+
+        if (!token) {
+            throw new Error("Phiên đăng nhập đã hết hạn");
+        }
+
+        const formData = new FormData();
+        formData.append("image", file);
+
+        const response = await fetch(
+            `${API_BASE}/home-content/upload-image`,
+            {
+                method: "POST",
+                headers: {
+                    Authorization: `Bearer ${token}`
+                },
+                body: formData
+            }
+        );
+
+        const result = await response.json().catch(() => null);
+
+        if (response.status === 401) {
+            sessionStorage.removeItem("laptop_token");
+            location.replace("../login.html");
+            throw new Error("Phiên đăng nhập đã hết hạn");
+        }
+
+        if (!response.ok || !result?.success) {
+            throw new Error(
+                result?.message || "Không tải được ảnh lên máy chủ"
+            );
+        }
+
+        if (!result.data?.image_url) {
+            throw new Error("Máy chủ không trả về đường dẫn ảnh");
+        }
+
+        return result.data.image_url;
+    }
+
+    // ==================================================
+    // 5. ĐẶT LẠI FORM
+    // ==================================================
+
+    function resetForm() {
+        editingId = null;
+        form.reset();
+
+        $("homeFormTitle").textContent = "Thêm nội dung mới";
+        $("saveHomeContent").textContent = "Thêm nội dung";
+        $("cancelHomeEdit").hidden = true;
+
+        $("homeImageFile").value = "";
+
+        showPreview("");
+        clearPreviewObjectUrl();
+    }
+
+    // ==================================================
+    // 6. SỬA NỘI DUNG
+    // ==================================================
+
+    function edit(item) {
+        editingId = Number(item.id);
+
+        $("homeType").value = item.type;
+        $("homeTitle").value = item.title;
+        $("homeTag").value = item.tag || "";
+        $("homeDescription").value = item.description || "";
+
+        $("homeImageUrl").value = item.image_url || "";
+        $("homeImageFile").value = "";
+
+        $("homeButtonText").value = item.button_text || "";
+        $("homeButtonLink").value = item.button_link || "#products";
+
+        $("homeTheme").value = item.theme || "blue";
+        $("homeSort").value = item.sort_order ?? 0;
+        $("homeActive").value = String(item.is_active);
+
+        $("homeFormTitle").textContent =
+            `Sửa nội dung #${item.id}`;
+
+        $("saveHomeContent").textContent = "Lưu thay đổi";
+        $("cancelHomeEdit").hidden = false;
+
+        previewImage();
+
+        form.scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+        });
+    }
+
+    // ==================================================
+    // 7. LẤY DỮ LIỆU FORM
+    // ==================================================
+
+    function getFormData(imageUrl) {
+        return {
+            type: $("homeType").value,
+            title: $("homeTitle").value.trim(),
+            tag: $("homeTag").value.trim(),
+            description: $("homeDescription").value.trim(),
+
+            image_url: imageUrl,
+
+            button_text: $("homeButtonText").value.trim(),
+            button_link: $("homeButtonLink").value.trim(),
+
+            theme: $("homeTheme").value,
+            sort_order: Number($("homeSort").value),
+            is_active: Number($("homeActive").value)
+        };
+    }
+
+    // ==================================================
+    // 8. HIỂN THỊ DANH SÁCH
+    // ==================================================
+
+    function render() {
+        const table = $("homeContentTable");
+        table.replaceChildren();
+
+        for (const item of items) {
+            const row = element("tr");
+
+            row.append(
+                element("td", item.id),
+                element(
+                    "td",
+                    item.type === "banner"
+                        ? "Banner"
+                        : "Chương trình"
+                ),
+                element("td", item.title),
+                element("td", item.sort_order)
+            );
+
+            const active = Number(item.is_active) === 1;
+
+            const state = element("td");
+
+            state.appendChild(
+                element(
+                    "span",
+                    active ? "Hiển thị" : "Đang ẩn",
+                    "stock-badge " +
+                    (active ? "stock-ok" : "stock-empty")
+                )
+            );
+
+            const actions = element(
+                "div", "", "admin-actions"
+            );
+
+            const editBtn = button(
+                "Sửa",
+                "admin-action-edit",
+                () => edit(item)
+            );
+
+            const toggleBtn = button(
+                active ? "Ẩn" : "Hiển thị",
+                "admin-action-edit",
+                () => toggle(item)
+            );
+
+            const deleteBtn = button(
+                "Xóa",
+                "admin-action-delete",
+                () => remove(item)
+            );
+
+            editBtn.disabled = busy;
+            toggleBtn.disabled = busy;
+            deleteBtn.disabled = busy;
+
+            actions.append(editBtn, toggleBtn, deleteBtn);
+
+            const actionCell = element("td");
+            actionCell.appendChild(actions);
+
+            row.append(state, actionCell);
+            table.appendChild(row);
+        }
+
+        if (items.length === 0) {
+            const row = element("tr");
+
+            const cell = element(
+                "td",
+                "Chưa có nội dung. Hãy tạo banner hoặc chương trình."
+            );
+
+            cell.colSpan = 6;
+            row.appendChild(cell);
+            table.appendChild(row);
+        }
+    }
+
+    // ==================================================
+    // 9. THÊM HOẶC SỬA NỘI DUNG
+    // ==================================================
+
+    form.addEventListener("submit", async event => {
+        event.preventDefault();
+
+        if (busy || !form.reportValidity()) return;
+
+        const file = $("homeImageFile").files[0];
+        const id = editingId;
+
+        setBusy(true);
+
+        try {
+            let imageUrl = $("homeImageUrl").value.trim();
+
+            // Nếu chọn ảnh từ máy tính thì tải ảnh lên trước
+            if (file) {
+                message(
+                    "homeContentMessage",
+                    "Đang tải ảnh lên máy chủ..."
+                );
+
+                imageUrl = await uploadImage(file);
+            }
+
+            const data = getFormData(imageUrl);
+
+            await api(
+                id
+                    ? `/home-content/${id}`
+                    : "/home-content",
+                {
+                    method: id ? "PUT" : "POST",
+                    body: JSON.stringify(data)
+                }
+            );
+
+            resetForm();
+            await load();
+
+            message(
+                "homeContentMessage",
+                id
+                    ? "Đã cập nhật nội dung thành công"
+                    : "Đã thêm nội dung thành công"
+            );
+
+        } catch (error) {
+            message(
+                "homeContentMessage",
+                error.message,
+                true
+            );
+        } finally {
+            setBusy(false);
+        }
+    });
+
+    // ==================================================
+    // 10. BẬT / ẨN NỘI DUNG
+    // ==================================================
+
+    async function toggle(item) {
+        if (busy) return;
+
+        const next = Number(item.is_active) === 1 ? 0 : 1;
+
+        setBusy(true);
+
+        try {
+            await api(`/home-content/${item.id}`, {
+                method: "PUT",
+                body: JSON.stringify({
+                    type: item.type,
+                    title: item.title,
+                    tag: item.tag || "",
+                    description: item.description || "",
+                    image_url: item.image_url || "",
+                    button_text: item.button_text || "",
+                    button_link: item.button_link || "#products",
+                    theme: item.theme || "blue",
+                    sort_order: Number(item.sort_order),
+                    is_active: next
+                })
+            });
+
+            await load();
+
+            message(
+                "homeContentMessage",
+                next ? "Đã hiển thị nội dung" : "Đã ẩn nội dung"
+            );
+
+        } catch (error) {
+            message("homeContentMessage", error.message, true);
+        } finally {
+            setBusy(false);
+        }
+    }
+
+    // ==================================================
+    // 11. XÓA NỘI DUNG
+    // ==================================================
+
+    async function remove(item) {
+        if (
+            busy ||
+            !confirm(`Xóa nội dung "${item.title}"?`)
+        ) return;
+
+        setBusy(true);
+
+        try {
+            await api(`/home-content/${item.id}`, {
+                method: "DELETE"
+            });
+
+            if (editingId === Number(item.id)) {
+                resetForm();
+            }
+
+            await load();
+
+            message("homeContentMessage", "Đã xóa nội dung");
+
+        } catch (error) {
+            message("homeContentMessage", error.message, true);
+        } finally {
+            setBusy(false);
+        }
+    }
+
+    // ==================================================
+    // 12. SỰ KIỆN
+    // ==================================================
+
+    $("cancelHomeEdit").addEventListener("click", resetForm);
+
+    $("reloadHomeContent").addEventListener("click", async () => {
+        if (busy) return;
+
+        setBusy(true);
+
+        try {
+            await load();
+            message("homeContentMessage", "Đã làm mới dữ liệu");
+        } catch (error) {
+            message("homeContentMessage", error.message, true);
+        } finally {
+            setBusy(false);
+        }
+    });
+
+    // ==================================================
+    // 13. KHỞI CHẠY
+    // ==================================================
+
+    start(load);
+
 })();

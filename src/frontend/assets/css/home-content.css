@@ -46,3 +46,46 @@
         grid-template-columns: 1fr;
     }
 }
+#homeImageFile {
+    cursor: pointer;
+    padding: 10px;
+    background: #f8fafc;
+    border: 1px dashed #94a3b8;
+    border-radius: 8px;
+}
+
+#homeImageFile:hover {
+    border-color: #2563eb;
+}
+
+.home-image-preview {
+    width: min(100%, 650px);
+    max-height: 280px;
+    object-fit: contain;
+    background: #f8fafc;
+    padding: 8px;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+}
+.home-image-preview {
+    display: block;
+    width: min(100%, 650px);
+    max-height: 280px;
+    object-fit: contain;
+    background: #f8fafc;
+    padding: 8px;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+}
+
+.home-image-preview[hidden] {
+    display: none !important;
+}
+
+#homeImageFile {
+    cursor: pointer;
+    padding: 10px;
+    background: #f8fafc;
+    border: 1px dashed #94a3b8;
+    border-radius: 8px;
+}

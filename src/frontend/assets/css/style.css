@@ -2106,3 +2106,45 @@ a {
 .checkout-cancel-promo:hover {
     background: #ffe4e6;
 }
+
+/* Căn nút Xem chi tiết thẳng hàng giữa các thẻ sản phẩm */
+.product-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 100%;
+}
+
+.product-card h3 {
+    min-height: 44px;
+}
+
+.product-card .product-description {
+    min-height: 48px;
+}
+
+.product-card .product-price {
+    margin-top: auto;
+    padding-top: 12px;
+}
+
+.product-card .product-stock {
+    min-height: 20px;
+}
+
+.product-card a,
+.product-card button {
+    margin-top: auto;
+}
+
+/* Nút chi tiết chiếm toàn bộ chiều ngang */
+.product-card a.product-detail-btn,
+.product-card a.btn-detail {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 42px;
+    margin-top: 12px;
+    text-align: center;
+}
