@@ -412,91 +412,115 @@ try {
         "laptop_checkout_item_ids"
     );
 
+    
     // 3. Hiển thị thông báo đặt hàng thành công
     checkoutContent.hidden = true;
 
-        // 2. Hiển thị thông báo thành công
-        checkoutContent.hidden = true;
+    const success = document.getElementById("orderSuccess");
+    const successTitle = document.getElementById("orderSuccessTitle");
+    const successText = document.getElementById("orderSuccessText");
+    const bankBox = document.getElementById("bankTransferBox");
+    const paymentSuccess = document.getElementById("paymentSuccessMessage");
 
-        const success = document.getElementById("orderSuccess");
-        const successText =
-            document.getElementById("orderSuccessText");
-        const bankBox =
-            document.getElementById("bankTransferBox");
+    success.hidden = false;
+    bankBox.hidden = true;
+    paymentSuccess.hidden = true;
 
-        success.hidden = false;
-        bankBox.hidden = true;
+    const storedMethod = order.payment_method;
 
-        const storedMethod = order.payment_method;
+    successTitle.textContent = "🛒 Đặt hàng thành công!";
 
-        successText.textContent =
-            `Mã đơn hàng: #${order.id}. ` +
-            `Tổng tiền: ${formatPrice(order.total_amount)}. ` +
-            (storedMethod === "bank_transfer"
-                ? "Vui lòng chuyển khoản theo thông tin bên dưới."
-                : "Bạn sẽ thanh toán khi nhận hàng.");
+    successText.textContent =
+        `Mã đơn hàng: #${order.id}. ` +
+        `Tổng tiền: ${formatPrice(order.total_amount)}. ` +
+        (storedMethod === "bank_transfer"
+            ? "Vui lòng quét mã VietQR bên dưới để thanh toán."
+            : "Bạn sẽ thanh toán khi nhận hàng.");
 
-        // Phát hiện backend lưu sai phương thức
-        if (storedMethod !== payment_method) {
-            showStatus(
-                "Đơn đã tạo nhưng phương thức thanh toán " +
-                "không khớp lựa chọn. Hãy kiểm tra backend.",
-                true
-            );
-            return;
-        }
+    if (storedMethod !== payment_method) {
+        showStatus(
+            "Đơn đã tạo nhưng phương thức thanh toán không khớp lựa chọn.",
+            true
+        );
+        return;
+    }
 
-        // 3. Nếu thanh toán COD thì không tạo QR
-        if (payment_method === "cod") {
-            return;
-        }
+    // COD không cần tạo QR hoặc theo dõi thanh toán
+    if (payment_method === "cod") {
+        return;
+    }
 
-        // 4. Nếu chuyển khoản thì lấy QR theo mã đơn
-        bankBox.hidden = false;
+    bankBox.hidden = false;
 
-        const qrImage =
-            document.getElementById("paymentQrImage");
+    const qrImage = document.getElementById("paymentQrImage");
+    const note = document.getElementById("paymentTransferNote");
+    const qrMessage = document.getElementById("paymentQrMessage");
 
-        const note =
-            document.getElementById("paymentTransferNote");
+    qrMessage.textContent = "Đang tải mã VietQR...";
+    qrImage.hidden = true;
 
-        const qrMessage =
-            document.getElementById("paymentQrMessage");
+    // Tự kiểm tra trạng thái thanh toán từ Backend mỗi 3 giây
+    window.watchPayment(
+        order.id,
+        async (id) => apiRequest(`/orders/${id}`),
 
-        qrMessage.textContent = "Đang tải mã VietQR...";
-        qrImage.hidden = true;
+        (latestOrder) => {
+            if (latestOrder.payment_status === "paid") {
+                bankBox.hidden = true;
 
-        try {
-            const payment = await apiRequest(
-                `/orders/${order.id}/payment`
-            );
+                successTitle.textContent = "🎉 Thanh toán thành công!";
 
-            note.textContent =
-                `Số tiền: ${formatPrice(payment.amount)}. ` +
-                `Nội dung chuyển khoản: ${payment.transfer_note}`;
+                successText.textContent =
+                    `Đơn hàng #${order.id} đã được thanh toán thành công. ` +
+                    "Cửa hàng sẽ tiếp tục xác nhận và xử lý đơn hàng.";
 
-            qrImage.onload = () => {
-                qrImage.hidden = false;
+                paymentSuccess.hidden = false;
+            }
+
+            if (latestOrder.status === "cancelled") {
                 qrMessage.textContent =
-                    "Quét QR để thực hiện chuyển khoản.";
-            };
+                    "Đơn hàng đã bị hủy. Vui lòng liên hệ cửa hàng nếu bạn đã chuyển khoản.";
+            }
+        },
 
-            qrImage.onerror = () => {
-                qrImage.hidden = true;
-                qrMessage.textContent =
-                    "Không tải được ảnh QR. " +
-                    "Vui lòng kiểm tra cấu hình VietQR.";
-            };
-
-            qrImage.src = payment.qr_url;
-
-        } catch (qrError) {
+        () => {
             qrMessage.textContent =
-                "Đơn hàng đã được tạo nhưng chưa tải được QR. " +
-                "Không đặt lại đơn. Vui lòng xem lịch sử đơn hàng.";
-
-            console.error("Lỗi VietQR:", qrError);
+                "Chưa nhận được xác nhận thanh toán. " +
+                "Bạn có thể tiếp tục chờ hoặc kiểm tra lại sau.";
         }
+    );
+
+    // Lấy thông tin QR
+    try {
+        const payment = await apiRequest(
+            `/orders/${order.id}/payment`
+        );
+
+        note.textContent =
+            `Số tiền: ${formatPrice(payment.amount)}. ` +
+            `Nội dung chuyển khoản: ${payment.transfer_note}`;
+
+        qrImage.onload = () => {
+            qrImage.hidden = false;
+            qrMessage.textContent =
+                "Quét QR để chuyển khoản. Trang sẽ tự kiểm tra trạng thái thanh toán.";
+        };
+
+        qrImage.onerror = () => {
+            qrImage.hidden = true;
+            qrMessage.textContent =
+                "Không tải được ảnh QR. Vui lòng kiểm tra cấu hình VietQR.";
+        };
+
+        qrImage.src = payment.qr_url;
+
+    } catch (qrError) {
+        qrMessage.textContent =
+            "Đơn hàng đã được tạo nhưng chưa tải được QR. " +
+            "Không đặt lại đơn. Vui lòng xem lịch sử đơn hàng.";
+
+        console.error("Lỗi VietQR:", qrError);
+    }
 
     } catch (error) {
         showStatus(

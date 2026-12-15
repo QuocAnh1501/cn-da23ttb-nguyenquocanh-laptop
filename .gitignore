@@ -36,3 +36,8 @@ Thumbs.db
 /src/backend/uploads/
 # Sao lưu cơ sở dữ liệu
 /src/database/*_backup.sql
+
+# Database backup
+backup/archives/
+backup/*.sql
+backup/*.sql.gz

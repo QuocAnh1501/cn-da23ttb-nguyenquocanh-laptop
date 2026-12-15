@@ -351,6 +351,19 @@ function renderOrders(orders) {
             `Tổng tiền: ${formatPrice(order.total_amount)}`,
             "order-total"
         );
+        // Trạng thái thanh toán độc lập với trạng thái đơn hàng
+        const paymentStatusText =
+            order.payment_status === "paid"
+                ? "Thanh toán: Đã thanh toán"
+                : order.payment_method === "bank_transfer"
+                    ? "Thanh toán: Chưa thanh toán"
+                    : "Thanh toán: Thanh toán khi nhận hàng";
+
+        const paymentStatus = createText(
+            "p",
+            paymentStatusText,
+            "order-payment-status"
+        );
 
         const button = createText(
             "button",
@@ -378,6 +391,7 @@ function renderOrders(orders) {
             header,
             date,
             total,
+            paymentStatus,
             button,
             detail
         );

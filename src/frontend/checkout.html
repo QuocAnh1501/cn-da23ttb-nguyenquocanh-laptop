@@ -13,6 +13,7 @@
 
     <script src="assets/js/layout.js" defer></script>
     <script src="assets/js/address-fields.js" defer></script>
+    <script src="assets/js/payment-watch.js" defer></script>
     <script src="assets/js/checkout.js" defer></script>
 </head>
 <body>
@@ -198,46 +199,54 @@
                         class="order-success"
                         hidden>
 
-                    <h2>✅ Đặt hàng thành công!</h2>
-
+                    <h2 id="orderSuccessTitle">🛒 Đặt hàng thành công!</h2>
+                    
                     <p id="orderSuccessText"></p>
 
-                    <!-- Hiển thị khi khách chọn chuyển khoản -->
+                    <!-- Hiển thị thông tin chuyển khoản ngân hàng -->
                     <div id="bankTransferBox" hidden>
 
                         <h3>🏦 Thanh toán bằng VietQR</h3>
 
-                        <p>
-                            Quét mã QR bằng ứng dụng ngân hàng
-                            để thanh toán đơn hàng.
-                        </p>
-
                         <img
                             id="paymentQrImage"
-                            alt="Mã VietQR của đơn hàng"
-                            width="280"
+                            alt="Mã QR thanh toán đơn hàng"
+                            hidden
                         >
 
                         <p id="paymentTransferNote"></p>
 
-                        <p id="paymentQrMessage"
-                        role="status"></p>
-
-                        <p>
-                            Sau khi chuyển khoản, đơn hàng sẽ
-                            chờ xác nhận thanh toán.
+                        <p
+                            id="paymentQrMessage"
+                            role="status"
+                            aria-live="polite">
+                            Đang chuẩn bị mã QR...
                         </p>
 
                     </div>
 
-                    <div class="order-success-actions">
-                        <a href="orders.html" class="btn-primary">
-                            📦 Xem đơn hàng của tôi
+                    <!-- Hiển thị khi khách chọn chuyển khoản -->
+                    <div id="paymentSuccessMessage"
+                        role="status"
+                        aria-live="polite"
+                        hidden>
+
+                        <h3>🎉 Thanh toán thành công!</h3>
+
+                        <p>
+                            Đơn hàng của bạn đã được thanh toán thành công.
+                            Cửa hàng sẽ tiếp tục xác nhận và xử lý đơn hàng.
+                        </p>
+
+                        <p>
+                            <strong>Trạng thái thanh toán:</strong>
+                            <span>Đã thanh toán</span>
+                        </p>
+
+                        <a href="index.html" class="btn-primary">
+                            🏠 Quay về trang chủ
                         </a>
 
-                        <a href="index.html#products" class="btn-primary">
-                            Tiếp tục mua sắm
-                        </a>
                     </div>
 
                 </section>
