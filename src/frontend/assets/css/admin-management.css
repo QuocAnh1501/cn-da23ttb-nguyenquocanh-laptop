@@ -34,3 +34,316 @@
 .revenue-column:hover .revenue-bar { background: #1d4ed8; }
 .revenue-label { display: block; margin-top: 8px; font-size: 11px; color: var(--muted); white-space: nowrap; }
 @media (max-width: 700px) { .revenue-track { height: 190px; } .management-section { padding: 18px; } }
+
+/* =========================================
+   DASHBOARD - TỔNG QUAN KINH DOANH
+   ========================================= */
+
+.dashboard-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 28px;
+}
+
+.dashboard-title h1 {
+    color: #17233b;
+    font-size: 27px;
+    font-weight: 750;
+    letter-spacing: -0.5px;
+}
+
+.dashboard-title p {
+    color: #64748b;
+    font-size: 14px;
+    margin-top: 7px;
+}
+
+/* Nút cập nhật */
+.dashboard-refresh-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 11px 18px;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #3b82f6, #2563eb);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 650;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+    transition: all 0.2s ease;
+}
+
+.dashboard-refresh-btn:hover {
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    transform: translateY(-2px);
+    box-shadow: 0 7px 16px rgba(37, 99, 235, 0.25);
+}
+
+.dashboard-refresh-btn:active {
+    transform: translateY(0);
+}
+
+.dashboard-refresh-btn:disabled {
+    opacity: 0.65;
+    cursor: wait;
+    transform: none;
+}
+
+/* Thông báo cập nhật */
+#dashboardMessage {
+    padding: 0;
+    margin: 0 0 18px;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+#dashboardMessage:not(:empty) {
+    padding: 11px 15px;
+    background: #ecfdf5;
+    border: 1px solid #bbf7d0;
+    border-radius: 9px;
+    color: #15803d;
+}
+
+#dashboardMessage.management-error {
+    background: #fef2f2;
+    border-color: #fecaca;
+    color: #b91c1c;
+}
+
+/* Các thẻ tổng quan */
+.dashboard-overview {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+    margin-bottom: 28px;
+}
+
+.dashboard-stat-card {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    min-height: 125px;
+    padding: 23px;
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid #e8edf5;
+    border-radius: 15px;
+    box-shadow: 0 4px 15px rgba(15, 23, 42, 0.035);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.dashboard-stat-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 9px 22px rgba(15, 23, 42, 0.07);
+}
+
+.dashboard-stat-card::after {
+    content: "";
+    position: absolute;
+    right: -22px;
+    top: -28px;
+    width: 95px;
+    height: 95px;
+    border-radius: 50%;
+    background: rgba(37, 99, 235, 0.055);
+}
+
+.dashboard-stat-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 58px;
+    height: 58px;
+    border-radius: 14px;
+    background: #eff6ff;
+    font-size: 26px;
+}
+
+.dashboard-stat-card:nth-child(2) .dashboard-stat-icon {
+    background: #fff7ed;
+}
+
+.dashboard-stat-card:nth-child(3) .dashboard-stat-icon {
+    background: #f5f3ff;
+}
+
+.dashboard-stat-card span {
+    display: block;
+    margin-bottom: 9px;
+    color: #64748b;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.dashboard-stat-card strong {
+    display: block;
+    color: #17233b;
+    font-size: 30px;
+    font-weight: 750;
+    line-height: 1.2;
+}
+
+/* Các khu vực bảng */
+.dashboard-overview + .management-section {
+    margin-top: 0;
+}
+
+.management-section {
+    margin-bottom: 25px;
+    padding: 25px;
+    background: #fff;
+    border: 1px solid #e8edf5;
+    border-radius: 15px;
+    box-shadow: 0 4px 15px rgba(15, 23, 42, 0.035);
+}
+
+.management-section .panel-heading {
+    margin-bottom: 20px;
+}
+
+.management-section .panel-heading h2 {
+    color: #17233b;
+    font-size: 19px;
+    font-weight: 750;
+}
+
+.management-section .management-note {
+    margin-top: 7px;
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+/* Bảng dữ liệu */
+.management-section .admin-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid #edf0f5;
+    border-radius: 11px;
+}
+
+.management-section .admin-table {
+    min-width: 560px;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.management-section .admin-table th {
+    padding: 15px 17px;
+    background: #f8fafc;
+    color: #64748b;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.35px;
+    white-space: nowrap;
+}
+
+.management-section .admin-table td {
+    padding: 15px 17px;
+    color: #334155;
+    font-size: 13px;
+    border-bottom: 1px solid #edf0f5;
+}
+
+.management-section .admin-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.management-section .admin-table tbody tr {
+    transition: background 0.15s ease;
+}
+
+.management-section .admin-table tbody tr:hover {
+    background: #f8fbff;
+}
+
+.management-section .admin-table td:first-child {
+    width: 65px;
+    color: #64748b;
+    font-weight: 650;
+}
+
+.management-section .admin-table td:nth-child(2) {
+    color: #17233b;
+    font-weight: 650;
+}
+
+.management-section .admin-table td:last-child {
+    color: #2563eb;
+    font-weight: 750;
+}
+
+/* Ghi chú cuối Dashboard */
+.admin-content > .management-note {
+    margin-top: 5px;
+    padding: 13px 16px;
+    background: #eff6ff;
+    border-left: 3px solid #3b82f6;
+    border-radius: 7px;
+    color: #64748b;
+    font-size: 12px;
+}
+
+/* Responsive */
+@media (max-width: 1100px) {
+    .dashboard-overview {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .dashboard-stat-card:last-child {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 700px) {
+    .admin-content {
+        padding: 20px 15px;
+    }
+
+    .dashboard-title {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .dashboard-title h1 {
+        font-size: 23px;
+    }
+
+    .dashboard-refresh-btn {
+        width: 100%;
+    }
+
+    .dashboard-overview {
+        grid-template-columns: 1fr;
+        gap: 13px;
+    }
+
+    .dashboard-stat-card:last-child {
+        grid-column: auto;
+    }
+
+    .dashboard-stat-card {
+        min-height: 105px;
+        padding: 18px;
+    }
+
+    .dashboard-stat-card strong {
+        font-size: 26px;
+    }
+
+    .management-section {
+        padding: 17px;
+    }
+
+    .management-section .panel-heading h2 {
+        font-size: 17px;
+    }
+}

@@ -428,6 +428,34 @@ button, input {
 .admin-status[hidden] {
     display: none;
 }
+.dashboard-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.dashboard-refresh-btn {
+    background: #2563eb;
+    color: #fff;
+    border: none;
+    padding: 11px 18px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.dashboard-refresh-btn:hover {
+    background: #1d4ed8;
+}
+
+.dashboard-refresh-btn:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
 /* Bo sung cho form CRUD san pham */
 .admin-primary-btn,.admin-secondary-btn,.admin-action-edit,.admin-action-delete {display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 14px;font-weight:600;border:0;border-radius:8px;cursor:pointer;text-decoration:none}
 .admin-primary-btn {color:#fff;background:#2563eb}

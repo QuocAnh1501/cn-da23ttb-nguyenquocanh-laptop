@@ -12,6 +12,9 @@ const router = express.Router();
 const controller =
     require("../controllers/adminController");
 
+const dashboardController =
+    require("../controllers/dashboardController");
+
 const inventoryController =
     require("../controllers/inventoryAdminController");
 
@@ -48,7 +51,14 @@ router.get(
     "/revenue",
     controller.revenue
 );
+// ==============================================
+// TỔNG QUAN KINH DOANH VÀ THỐNG KÊ SẢN PHẨM
+// ==============================================
 
+router.get(
+    "/dashboard",
+    dashboardController.getDashboard
+);
 // ==============================================
 // QUẢN LÝ TỒN KHO
 // ==============================================

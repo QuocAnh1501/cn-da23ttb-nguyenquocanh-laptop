@@ -355,9 +355,12 @@ function renderOrders(orders) {
         const paymentStatusText =
             order.payment_status === "paid"
                 ? "Thanh toán: Đã thanh toán"
-                : order.payment_method === "bank_transfer"
-                    ? "Thanh toán: Chưa thanh toán"
-                    : "Thanh toán: Thanh toán khi nhận hàng";
+                : order.payment_method === "bank_transfer" &&
+                Number(order.payment_expired) === 1
+                    ? "Thanh toán: Đã hết hạn 24 giờ"
+                    : order.payment_method === "bank_transfer"
+                        ? "Thanh toán: Chưa thanh toán"
+                        : "Thanh toán: Thanh toán khi nhận hàng";
 
         const paymentStatus = createText(
             "p",
@@ -401,7 +404,8 @@ function renderOrders(orders) {
         if (
             order.payment_method === "bank_transfer" &&
             order.payment_status === "unpaid" &&
-            order.status !== "cancelled"
+            order.status !== "cancelled" &&
+            Number(order.payment_expired) !== 1
         ) {
             const qrButton = createText(
                 "button",
@@ -460,3 +464,9 @@ async function loadOrders() {
 }
 
 loadOrders();
+// Tự cập nhật trạng thái thanh toán mỗi 15 giây.
+setInterval(() => {
+    if (!document.hidden) {
+        loadOrders();
+    }
+}, 15000);

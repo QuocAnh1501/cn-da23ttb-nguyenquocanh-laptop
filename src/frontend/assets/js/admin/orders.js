@@ -6,6 +6,8 @@ const adminStatus = document.getElementById("adminStatus");
 const ordersStatus = document.getElementById("ordersStatus");
 const tableBody = document.getElementById("ordersTableBody");
 
+let isLoadingOrders = false;
+
 const statusLabels = {
     pending: "Chờ xác nhận",
     confirmed: "Đã xác nhận",
@@ -29,6 +31,7 @@ const actionLabels = {
     cancelled: "Hủy đơn"
 };
 
+// Định dạng giá tiền
 function formatPrice(value) {
     return new Intl.NumberFormat("vi-VN", {
         style: "currency",
@@ -50,33 +53,42 @@ function formatDate(value) {
         });
 }
 
+// Tạo phần tử văn bản
 function createText(tag, text) {
     const element = document.createElement(tag);
     element.textContent = text;
     return element;
 }
 
+// Thêm ô vào bảng
 function addCell(row, value) {
     const td = createText("td", value);
     row.appendChild(td);
     return td;
 }
 
+// Tạo nút chức năng
 function createButton(label, className, handler) {
     const button = createText("button", label);
+
     button.type = "button";
     button.className = className;
+
     button.addEventListener("click", handler);
+
     return button;
 }
 
+// Chuyển về trang đăng nhập
 function goToLogin() {
     sessionStorage.removeItem("laptop_token");
+
     window.location.replace(
         "../login.html?return=admin/orders.html"
     );
 }
 
+// Gửi yêu cầu đến API
 async function apiRequest(path, options = {}) {
     const token = sessionStorage.getItem("laptop_token");
 
@@ -159,40 +171,7 @@ async function showDetail(orderId, detailRow, detailCell) {
     }
 }
 
-// Admin xác nhận đã kiểm tra và nhận được tiền
-async function confirmPayment(order, button) {
-    const confirmed = window.confirm(
-        `XÁC NHẬN ĐÃ NHẬN TIỀN\n\n` +
-        `Đơn hàng #${order.id}\n` +
-        `Số tiền: ${formatPrice(order.total_amount)}\n` +
-        `Nội dung: LAPTOP DH${order.id}\n\n` +
-        `Chỉ chọn OK khi bạn đã đối chiếu giao dịch ` +
-        `thực nhận trong tài khoản ngân hàng.`
-    );
-
-    if (!confirmed) return;
-
-    button.disabled = true;
-
-    try {
-        await apiRequest(
-            `/orders/${order.id}/payment/confirm`,
-            {
-                method: "PATCH",
-                body: JSON.stringify({
-                    verified: true
-                })
-            }
-        );
-
-        await loadOrders();
-    } catch (error) {
-        alert(`Không thể xác nhận thanh toán: ${error.message}`);
-        button.disabled = false;
-    }
-}
-
-// Admin cập nhật trạng thái đơn
+// Admin cập nhật trạng thái đơn hàng
 async function changeOrderStatus(order, newStatus, button) {
     const confirmed = window.confirm(
         `Chuyển đơn #${order.id} sang "${statusLabels[newStatus]}"?`
@@ -211,6 +190,7 @@ async function changeOrderStatus(order, newStatus, button) {
         });
 
         await loadOrders();
+
     } catch (error) {
         alert(`Không thể cập nhật đơn: ${error.message}`);
         button.disabled = false;
@@ -224,6 +204,18 @@ function renderOrders(orders) {
     ordersStatus.textContent =
         `Có ${orders.length} đơn hàng.`;
 
+    if (orders.length === 0) {
+        const row = document.createElement("tr");
+        const cell = createText("td", "Chưa có đơn hàng nào.");
+
+        cell.colSpan = 8;
+
+        row.appendChild(cell);
+        tableBody.appendChild(row);
+
+        return;
+    }
+
     for (const order of orders) {
         const row = document.createElement("tr");
 
@@ -232,6 +224,7 @@ function renderOrders(orders) {
         addCell(row, formatDate(order.created_at));
         addCell(row, formatPrice(order.total_amount));
 
+        // Phương thức thanh toán
         addCell(
             row,
             order.payment_method === "bank_transfer"
@@ -239,13 +232,17 @@ function renderOrders(orders) {
                 : "COD"
         );
 
-        addCell(
-            row,
+        // Trạng thái thanh toán
+        const paymentStatusText =
             order.payment_status === "paid"
                 ? "✅ Đã thanh toán"
-                : "⏳ Chưa thanh toán"
-        );
+                : Number(order.payment_expired) === 1
+                    ? "⌛ Hết hạn thanh toán"
+                    : "⏳ Chưa thanh toán";
 
+        addCell(row, paymentStatusText);
+
+        // Trạng thái đơn hàng
         addCell(
             row,
             statusLabels[order.status] || order.status
@@ -253,45 +250,40 @@ function renderOrders(orders) {
 
         const actionCell = document.createElement("td");
         const actions = document.createElement("div");
+
         actions.className = "admin-orders-actions";
 
-        // Nút xem chi tiết đơn
+        // Hàng hiển thị chi tiết đơn hàng
         const detailRow = document.createElement("tr");
         detailRow.hidden = true;
 
         const detailCell = document.createElement("td");
+
         detailCell.colSpan = 8;
         detailCell.className = "admin-order-detail";
+
         detailRow.appendChild(detailCell);
 
+        // Nút xem chi tiết
         actions.appendChild(
             createButton(
                 "Chi tiết",
                 "admin-orders-btn",
-                () => showDetail(order.id, detailRow, detailCell)
+                () => showDetail(
+                    order.id,
+                    detailRow,
+                    detailCell
+                )
             )
         );
-
-        // Chỉ VietQR chưa thanh toán mới có nút xác nhận tiền
-        if (
-            order.payment_method === "bank_transfer" &&
-            order.payment_status === "unpaid" &&
-            order.status !== "cancelled"
-        ) {
-            const paymentButton = createButton(
-                "✓ Đã nhận tiền",
-                "admin-orders-btn payment-confirm",
-                () => confirmPayment(order, paymentButton)
-            );
-
-            actions.appendChild(paymentButton);
-        }
 
         // Các thao tác hợp lệ theo trạng thái đơn
         const available = nextStatuses[order.status] || [];
 
         for (const nextStatus of available) {
-            // Đơn VietQR chưa nhận tiền chưa được xác nhận/giao
+
+            // Đơn VietQR chưa nhận tiền
+            // không được xác nhận hoặc giao hàng
             if (
                 order.payment_method === "bank_transfer" &&
                 order.payment_status !== "paid" &&
@@ -300,7 +292,8 @@ function renderOrders(orders) {
                 continue;
             }
 
-            // Chưa có quy trình hoàn tiền cho đơn đã thanh toán
+            // Chưa có quy trình hoàn tiền
+            // nên không cho hủy đơn đã thanh toán
             if (
                 order.payment_status === "paid" &&
                 nextStatus === "cancelled"
@@ -313,7 +306,11 @@ function renderOrders(orders) {
                 nextStatus === "cancelled"
                     ? "admin-orders-btn cancel-order"
                     : "admin-orders-btn",
-                () => changeOrderStatus(order, nextStatus, button)
+                () => changeOrderStatus(
+                    order,
+                    nextStatus,
+                    button
+                )
             );
 
             actions.appendChild(button);
@@ -328,33 +325,61 @@ function renderOrders(orders) {
 
 // Lấy dữ liệu mới nhất từ backend
 async function loadOrders() {
+
+    // Không tải chồng chéo nhiều yêu cầu
+    if (isLoadingOrders) return;
+
+    isLoadingOrders = true;
+
     ordersStatus.textContent = "Đang tải đơn hàng...";
 
     try {
         const orders = await apiRequest("/orders/admin/all");
-        renderOrders(Array.isArray(orders) ? orders : []);
+
+        // Xóa màu báo lỗi cũ
+        ordersStatus.style.color = "";
+
+        renderOrders(
+            Array.isArray(orders) ? orders : []
+        );
+
     } catch (error) {
         ordersStatus.textContent = error.message;
         ordersStatus.style.color = "#dc2626";
+
+    } finally {
+        isLoadingOrders = false;
     }
 }
 
+// Nút tải lại danh sách thủ công
 document.getElementById("reloadOrders")
     .addEventListener("click", loadOrders);
 
+// Đăng xuất Admin
 document.getElementById("adminLogout")
     .addEventListener("click", () => {
         sessionStorage.removeItem("laptop_token");
+
         window.location.replace("../login.html");
     });
 
+// Khởi tạo trang Admin
 async function initializeAdmin() {
     try {
         await checkAdmin();
         await loadOrders();
+
     } catch (error) {
         adminStatus.textContent = error.message;
     }
 }
 
 initializeAdmin();
+
+// Tự cập nhật đơn hàng và trạng thái thanh toán mỗi 15 giây
+setInterval(() => {
+    if (!document.hidden) {
+        loadOrders();
+    }
+}, 15000);

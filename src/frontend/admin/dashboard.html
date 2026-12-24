@@ -1,0 +1,168 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tổng quan kinh doanh - Laptop Store Admin</title>
+
+    <link rel="stylesheet" href="../assets/css/admin.css">
+    <link rel="stylesheet" href="../assets/css/admin-management.css">
+
+    <script src="../assets/js/admin/management-common.js" defer></script>
+    <script src="../assets/js/admin/dashboard.js" defer></script>
+</head>
+<body>
+    <p id="adminStatus" class="admin-status" role="status">
+        Đang kiểm tra quyền Admin...
+    </p>
+
+    <div id="adminApp" class="admin-layout" hidden>
+        <aside class="admin-sidebar">
+            <a href="products.html" class="admin-logo">
+                💻 Laptop Store
+                <small>ADMIN PANEL</small>
+            </a>
+
+            <nav class="admin-menu">
+                <a href="dashboard.html" class="active" aria-current="page">
+                    📊 Tổng quan kinh doanh
+                </a>
+                <a href="products.html">📦 Quản lý sản phẩm</a>
+                <a href="inventory.html">🏬 Quản lý tồn kho</a>
+                <a href="categories.html">📁 Quản lý danh mục</a>
+                <a href="orders.html">🧾 Quản lý đơn hàng</a>
+                <a href="users.html">👥 Quản lý người dùng</a>
+                <a href="showcase.html">⭐ Nổi bật & bán chạy</a>
+                <a href="pricing.html">🎟️ Mã giảm giá & phí ship</a>
+                <a href="sourcing-requests.html">📩 Đề nghị nhập laptop</a>
+                <a href="revenue.html">💰 Thống kê doanh thu</a>
+                <a href="home-content.html">🎨 Quản lý trang chủ</a>
+                <a href="../index.html">🏠 Xem cửa hàng</a>
+            </nav>
+
+            <div class="sidebar-bottom">
+                <span id="adminName"></span>
+                <button type="button" id="adminLogout">Đăng xuất</button>
+            </div>
+        </aside>
+
+        <div class="admin-main">
+            <header class="admin-topbar">
+                <div>
+                    <span>HỆ THỐNG QUẢN TRỊ</span>
+                    <h2>Tổng quan kinh doanh</h2>
+                </div>
+                <div class="admin-avatar">👤 Admin</div>
+            </header>
+
+            <main class="admin-content">
+                <div class="admin-page-title dashboard-title">
+                    <div>
+                        <h1>Tổng quan kinh doanh</h1>
+                        <p>Theo dõi tình hình đơn hàng và các sản phẩm nổi bật của cửa hàng.</p>
+                    </div>
+
+                    <button type="button" id="refreshDashboard" class="dashboard-refresh-btn">
+                        🔄 Cập nhật dữ liệu
+                    </button>
+                </div>
+
+                <p id="dashboardMessage"
+                   class="management-message"
+                   role="status"
+                   aria-live="polite"></p>
+
+                <section class="dashboard-overview">
+                    <article class="dashboard-stat-card">
+                        <div class="dashboard-stat-icon">🧾</div>
+                        <div>
+                            <span>Tổng đơn hàng</span>
+                            <strong id="totalOrders">0</strong>
+                        </div>
+                    </article>
+
+                    <article class="dashboard-stat-card">
+                        <div class="dashboard-stat-icon">⏳</div>
+                        <div>
+                            <span>Đơn chờ xử lý</span>
+                            <strong id="pendingOrders">0</strong>
+                        </div>
+                    </article>
+
+                    <article class="dashboard-stat-card">
+                        <div class="dashboard-stat-icon">📦</div>
+                        <div>
+                            <span>Đơn đặt trước</span>
+                            <strong id="preorderOrders">0</strong>
+                        </div>
+                    </article>
+                </section>
+
+                <section class="admin-panel management-section">
+                    <div class="panel-heading">
+                        <div>
+                            <h2>🏆 Top sản phẩm bán chạy</h2>
+                            <p class="management-note">
+                                Thống kê số lượng sản phẩm trong đơn đã giao và thanh toán.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="admin-table-wrap">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>STT</th>
+                                    <th>Sản phẩm</th>
+                                    <th>Thương hiệu</th>
+                                    <th>Đã bán</th>
+                                </tr>
+                            </thead>
+                            <tbody id="bestSellingBody">
+                                <tr>
+                                    <td colspan="4">Đang tải dữ liệu...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <section class="admin-panel management-section">
+                    <div class="panel-heading">
+                        <div>
+                            <h2>❤️ Top sản phẩm được yêu thích</h2>
+                            <p class="management-note">
+                                Thống kê theo số lượt người dùng yêu thích sản phẩm.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="admin-table-wrap">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>STT</th>
+                                    <th>Sản phẩm</th>
+                                    <th>Thương hiệu</th>
+                                    <th>Lượt yêu thích</th>
+                                </tr>
+                            </thead>
+                            <tbody id="favoriteProductsBody">
+                                <tr>
+                                    <td colspan="4">Đang tải dữ liệu...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <p class="management-note">
+                    Dữ liệu được lấy trực tiếp từ hệ thống. Trang này không thay đổi
+                    trạng thái đơn hàng hoặc thông tin thanh toán.
+                </p>
+            </main>
+        </div>
+    </div>
+</body>
+</html>

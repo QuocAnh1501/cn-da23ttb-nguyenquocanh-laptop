@@ -89,9 +89,10 @@ async function updateOrderStatus(req, res, next) {
 
 const paymentService = require("../services/paymentService");
 
+
 async function getOrderPayment(req, res, next) {
     try {
-        // Hàm này đã kiểm tra chủ đơn hàng hoặc Admin
+        // Kiểm tra quyền sở hữu đơn hàng hoặc quyền Admin
         const order = await orderService.getOrderDetail(
             req.params.id,
             req.user
@@ -104,7 +105,8 @@ async function getOrderPayment(req, res, next) {
             error.statusCode = 400;
             throw error;
         }
-        // Không cấp mã QR cho đơn đã hủy hoặc đã thanh toán
+
+        // Không cấp QR nếu đơn đã hủy hoặc đã thanh toán
         if (
             order.status === "cancelled" ||
             order.payment_status === "paid"
@@ -112,10 +114,38 @@ async function getOrderPayment(req, res, next) {
             const error = new Error(
                 "Đơn hàng không còn cần thanh toán"
             );
-
             error.statusCode = 409;
             throw error;
         }
+
+        // Kiểm tra thời hạn thanh toán 24 giờ
+        const pool = require("../config/database");
+
+        const [timeRows] = await pool.query(
+            `SELECT
+                CASE
+                    WHEN UTC_TIMESTAMP() >
+                         DATE_ADD(created_at, INTERVAL 24 HOUR)
+                    THEN 1
+                    ELSE 0
+                END AS payment_expired
+             FROM orders
+             WHERE id = ?`,
+            [req.params.id]
+        );
+
+        if (
+            !timeRows.length ||
+            Number(timeRows[0].payment_expired) === 1
+        ) {
+            const error = new Error(
+                "Đơn hàng đã hết hạn thanh toán 24 giờ"
+            );
+            error.statusCode = 409;
+            throw error;
+        }
+
+        // Tạo thông tin QR chuyển khoản
         const payment = paymentService.getBankTransferInfo(order);
 
         return res.status(200).json({
@@ -123,6 +153,7 @@ async function getOrderPayment(req, res, next) {
             message: "Lấy thông tin thanh toán thành công",
             data: payment
         });
+
     } catch (error) {
         next(error);
     }
